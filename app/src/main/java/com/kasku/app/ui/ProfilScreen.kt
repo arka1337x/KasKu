@@ -56,6 +56,7 @@ fun ProfilScreen(vm: KasViewModel, onKeluar: () -> Unit) {
     var targetNama by remember { mutableStateOf(vm.prefs.targetNama) }
     var targetNominal by remember { mutableLongStateOf(vm.prefs.targetNominal) }
     var tgl by remember { mutableIntStateOf(vm.prefs.tanggalKiriman) }
+    var tipeKiriman by remember { mutableStateOf(vm.prefs.tipeKiriman) }
 
     val namaTampil = namaLengkap.ifBlank {
         email.substringBefore("@").replaceFirstChar { it.uppercase() }.ifBlank { "Kamu" }
@@ -194,7 +195,13 @@ fun ProfilScreen(vm: KasViewModel, onKeluar: () -> Unit) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 BarisMenu(Icons.Outlined.Person, "Edit Profil", "Nama & Bio") { dialogEditProfil = true }
                 BarisMenu(Icons.Outlined.Savings, "Target Tabungan", targetNama) { dialogEditTarget = true }
-                BarisMenu(Icons.Outlined.CalendarMonth, "Tanggal Kiriman", "Tiap tgl $tgl") { dialogEditTanggal = true }
+                val hariNama = listOf("", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu")
+                val subJadwal = if (tipeKiriman == "mingguan") {
+                    "Setiap hari ${hariNama.getOrElse(tgl.coerceIn(1, 7)) { "Senin" }}"
+                } else {
+                    "Setiap tanggal $tgl"
+                }
+                BarisMenu(Icons.Outlined.CalendarMonth, "Jadwal Kiriman", subJadwal) { dialogEditTanggal = true }
                 BarisMenu(Icons.AutoMirrored.Outlined.Logout, "Keluar", "") {
                     vm.prefs.sudahLogin = false
                     vm.prefs.email = ""
@@ -242,13 +249,16 @@ fun ProfilScreen(vm: KasViewModel, onKeluar: () -> Unit) {
         )
     }
 
-    // Dialog Edit Tanggal Kiriman
+    // Dialog Edit Jadwal Kiriman
     if (dialogEditTanggal) {
-        DialogAngka("Jadwal Kiriman (1-28)", tgl.toLong(),
-            onSimpan = {
-                val t = it.toInt().coerceIn(1, 28)
-                tgl = t
-                vm.prefs.tanggalKiriman = t
+        DialogEditJadwalKiriman(
+            tipeAwal = tipeKiriman,
+            nilaiAwal = tgl,
+            onSimpan = { tipe, nilai ->
+                tipeKiriman = tipe
+                tgl = nilai
+                vm.prefs.tipeKiriman = tipe
+                vm.prefs.tanggalKiriman = nilai
                 dialogEditTanggal = false
             },
             onBatal = { dialogEditTanggal = false }
@@ -398,4 +408,53 @@ private fun BarisMenu(ikon: ImageVector, judul: String, nilai: String, onClick: 
         Spacer(Modifier.width(4.dp))
         Icon(Icons.Outlined.ChevronRight, null, tint = Abu)
     }
+}
+
+@Composable
+private fun DialogEditJadwalKiriman(
+    tipeAwal: String,
+    nilaiAwal: Int,
+    onSimpan: (String, Int) -> Unit,
+    onBatal: () -> Unit
+) {
+    var tipe by remember { mutableStateOf(tipeAwal) }
+    var nilaiStr by remember { mutableStateOf(nilaiAwal.toString()) }
+
+    AlertDialog(
+        onDismissRequest = onBatal,
+        title = { Text("Atur Jadwal Kiriman") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("Pilih Frekuensi:", fontSize = 13.sp, color = Abu, fontWeight = FontWeight.Bold)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    PilihChip("Bulanan", tipe == "bulanan") { tipe = "bulanan"; if ((nilaiStr.toIntOrNull() ?: 1) > 28) nilaiStr = "1" }
+                    PilihChip("Mingguan", tipe == "mingguan") { tipe = "mingguan"; if ((nilaiStr.toIntOrNull() ?: 1) > 7) nilaiStr = "1" }
+                }
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    if (tipe == "bulanan") "Pilih Tanggal (1 - 28):" else "Pilih Hari (1: Senin, 2: Selasa, ..., 7: Minggu):",
+                    fontSize = 13.sp, color = Abu, fontWeight = FontWeight.Bold
+                )
+                OutlinedTextField(
+                    value = nilaiStr,
+                    onValueChange = { nilaiStr = it.filter(Char::isDigit) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                val num = (nilaiStr.toIntOrNull() ?: 1).let {
+                    if (tipe == "bulanan") it.coerceIn(1, 28) else it.coerceIn(1, 7)
+                }
+                onSimpan(tipe, num)
+            }) {
+                Text("Simpan", fontWeight = FontWeight.Bold)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onBatal) { Text("Batal") }
+        }
+    )
 }
