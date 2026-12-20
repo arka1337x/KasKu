@@ -41,7 +41,7 @@ private fun KolomNominal(nilai: String, onChange: (String) -> Unit) {
         Column(Modifier.padding(20.dp)) {
             Text("Nominal", color = Color(0xFFB9C6BF), fontSize = 13.sp)
             TextField(
-                value = nilai, onValueChange = { onChange(it.filter(Char::isDigit)) },
+                value = nilai, onValueChange = { onChange(it.filter(Char::isDigit).take(13)) },
                 prefix = { Text("Rp ", color = Lime, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold) },
                 textStyle = TextStyle(fontSize = 38.sp, fontWeight = FontWeight.ExtraBold, color = Color.White),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true,
@@ -212,7 +212,7 @@ fun TambahScreen(vm: KasViewModel, onSelesai: () -> Unit) {
         Spacer(Modifier.height(10.dp))
         Text("Tanggal: ${tanggalHariIni()}", fontSize = 13.sp, color = Abu)
         Spacer(Modifier.height(18.dp))
-        TombolUtama("Simpan", enabled = n > 0 && r.sisa > 0 && n <= r.sisa) {
+        TombolUtama("Simpan", enabled = n > 0) {
             if (r.sisa <= 0) {
                 Toast.makeText(ctx, "Saldo kosong! Harap isi saldo terlebih dahulu.", Toast.LENGTH_SHORT).show()
             } else if (n > r.sisa) {
