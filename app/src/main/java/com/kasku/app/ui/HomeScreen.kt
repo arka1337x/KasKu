@@ -128,9 +128,9 @@ private fun MiniStat(label: String, nilai: String, modifier: Modifier) {
 
 @Composable
 private fun MiniAkun(label: String, nilai: String, modifier: Modifier) {
-    Column(modifier.clip(RoundedCornerShape(14.dp)).background(Color(0xFFF3F4EF)).padding(10.dp, 8.dp)) {
-        Text(label, color = Abu, fontSize = 11.sp, maxLines = 1)
-        Text(nilai, color = Ink, fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 1)
+    Column(modifier.clip(RoundedCornerShape(14.dp)).background(Color(0xFFF3F4EF)).padding(8.dp, 8.dp)) {
+        Text(label, color = Abu, fontSize = 10.sp, maxLines = 1)
+        Text(nilai, color = Ink, fontWeight = FontWeight.Bold, fontSize = 11.sp, maxLines = 1)
     }
 }
 
