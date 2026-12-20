@@ -8,6 +8,7 @@ import com.kasku.app.data.KasDatabase
 import com.kasku.app.data.Prefs
 import com.kasku.app.data.Transaksi
 import com.kasku.app.notif.Notif
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -15,6 +16,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class KasViewModel(app: Application) : AndroidViewModel(app) {
@@ -35,7 +37,7 @@ class KasViewModel(app: Application) : AndroidViewModel(app) {
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     init {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             _currentUser.collectLatest { email ->
                 val dao = KasDatabase.get(getApplication(), email).dao()
                 if (dao.jumlahAnggaran() == 0) {
@@ -48,18 +50,22 @@ class KasViewModel(app: Application) : AndroidViewModel(app) {
     private fun getDao() = KasDatabase.get(getApplication(), prefs.email).dao()
 
     fun tambah(jumlah: Long, tipe: String, kategori: String, akun: String, catatan: String) {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             getDao().tambah(Transaksi(jumlah = jumlah, tipe = tipe, kategori = kategori, akun = akun, catatan = catatan, tanggal = System.currentTimeMillis()))
-            if (tipe == Tipe.KELUAR) cekBatas(kategori)
+            if (tipe == Tipe.KELUAR) {
+                withContext(Dispatchers.Main) {
+                    cekBatas(kategori)
+                }
+            }
         }
     }
 
     fun simpanBatas(kategori: String, batas: Long) {
-        viewModelScope.launch { getDao().simpanAnggaran(Anggaran(kategori, batas)) }
+        viewModelScope.launch(Dispatchers.IO) { getDao().simpanAnggaran(Anggaran(kategori, batas)) }
     }
 
     fun resetAkunToZero(trxList: List<Transaksi>, akunTarget: String) {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             val dao = getDao()
             val akunSaldo = hitungSaldoAkun(trxList)
             when (akunTarget) {
@@ -89,7 +95,7 @@ class KasViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun hapusSemuaRiwayat() {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             getDao().hapusSemuaTransaksi()
         }
     }
