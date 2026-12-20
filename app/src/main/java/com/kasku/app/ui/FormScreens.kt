@@ -99,6 +99,7 @@ fun IsiSaldoScreen(vm: KasViewModel, onSelesai: () -> Unit) {
         }
         Spacer(Modifier.height(14.dp))
         Label("Reset Saldo Akun (Satu per satu)")
+        Spacer(Modifier.height(4.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
             OutlinedButton(
                 onClick = { targetResetAkun = "Tunai" },
@@ -106,7 +107,7 @@ fun IsiSaldoScreen(vm: KasViewModel, onSelesai: () -> Unit) {
                 shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFC75100))
             ) {
-                Text("Reset Tunai", fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                Text("Reset Tunai", fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
             }
             OutlinedButton(
                 onClick = { targetResetAkun = "Mobile Banking" },
@@ -114,16 +115,17 @@ fun IsiSaldoScreen(vm: KasViewModel, onSelesai: () -> Unit) {
                 shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFC75100))
             ) {
-                Text("Reset M-Banking", fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                Text("Reset M-Banking", fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
             }
-            OutlinedButton(
-                onClick = { targetResetAkun = "E-Wallet" },
-                modifier = Modifier.weight(1f).height(48.dp),
-                shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFC75100))
-            ) {
-                Text("Reset E-Wallet", fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-            }
+        }
+        Spacer(Modifier.height(8.dp))
+        OutlinedButton(
+            onClick = { targetResetAkun = "E-Wallet" },
+            modifier = Modifier.fillMaxWidth().height(48.dp),
+            shape = RoundedCornerShape(16.dp),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFC75100))
+        ) {
+            Text("Reset E-Wallet", fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
         }
         Spacer(Modifier.height(10.dp))
         OutlinedButton(
