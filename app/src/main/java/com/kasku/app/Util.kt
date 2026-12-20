@@ -23,7 +23,7 @@ object Kategori {
         "Transport" to 250_000L,
         "Lainnya" to 350_000L
     )
-    val sumber = listOf("Kiriman ortu", "Gaji", "Beasiswa", "Lainnya")
+    val sumber = listOf("Kiriman", "Gaji", "Beasiswa", "Lainnya")
 }
 
 private val idr = Locale("id", "ID")
@@ -67,6 +67,25 @@ fun awalMinggu(): Long {
     c.set(Calendar.SECOND, 0)
     c.set(Calendar.MILLISECOND, 0)
     return c.timeInMillis
+}
+
+fun hariSampaiKiriman(prefs: com.kasku.app.data.Prefs): Int {
+    val now = LocalDate.now()
+    return if (prefs.tipeKiriman == "mingguan") {
+        val dayOfWeek = now.dayOfWeek.value // 1 (Mon) to 7 (Sun)
+        val targetDay = prefs.tanggalKiriman.coerceIn(1, 7)
+        var diff = targetDay - dayOfWeek
+        if (diff <= 0) diff += 7
+        diff
+    } else {
+        val tgl = prefs.tanggalKiriman.coerceIn(1, 28)
+        var target = now.withDayOfMonth(minOf(tgl, now.lengthOfMonth()))
+        if (!target.isAfter(now)) {
+            val next = now.plusMonths(1)
+            target = next.withDayOfMonth(minOf(tgl, next.lengthOfMonth()))
+        }
+        ChronoUnit.DAYS.between(now, target).toInt()
+    }
 }
 
 fun hariSampaiKiriman(tgl: Int): Int {

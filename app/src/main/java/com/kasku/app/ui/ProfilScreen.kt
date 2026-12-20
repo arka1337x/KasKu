@@ -244,7 +244,7 @@ fun ProfilScreen(vm: KasViewModel, onKeluar: () -> Unit) {
 
     // Dialog Edit Tanggal Kiriman
     if (dialogEditTanggal) {
-        DialogAngka("Tanggal kiriman ortu (1-28)", tgl.toLong(),
+        DialogAngka("Jadwal Kiriman (1-28)", tgl.toLong(),
             onSimpan = {
                 val t = it.toInt().coerceIn(1, 28)
                 tgl = t

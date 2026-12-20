@@ -12,12 +12,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kasku.app.*
 import com.kasku.app.data.Anggaran
+import com.kasku.app.notif.Notif
 
 @Composable
 fun AnggaranScreen(vm: KasViewModel) {
+    val ctx = LocalContext.current
     val trx by vm.transaksi.collectAsStateWithLifecycle()
     val ang by vm.anggaran.collectAsStateWithLifecycle()
     val r = remember(trx) { hitungBulan(trx) }
@@ -26,7 +29,7 @@ fun AnggaranScreen(vm: KasViewModel) {
 
     val totalBatas = ang.sumOf { it.batas }
     val terpakai = r.perKategori.values.sum()
-    val hari = hariSampaiKiriman(vm.prefs.tanggalKiriman).coerceAtLeast(1)
+    val hari = hariSampaiKiriman(vm.prefs).coerceAtLeast(1)
     val batasHarian = r.sisa.coerceAtLeast(0) / hari
 
     Column(
@@ -62,7 +65,17 @@ fun AnggaranScreen(vm: KasViewModel) {
                 }
                 Switch(
                     checked = hemat,
-                    onCheckedChange = { hemat = it; vm.prefs.modeHemat = it },
+                    onCheckedChange = { 
+                        hemat = it
+                        vm.prefs.modeHemat = it
+                        if (it) {
+                            Notif.kirim(
+                                ctx, 999,
+                                "Mode Hemat Aktif 🛡️",
+                                "Pengeluaran harianmu mulai dipantau. Yuk tahan jajan dan hemat demi targetmu!"
+                            )
+                        }
+                    },
                     colors = SwitchDefaults.colors(checkedTrackColor = Ink, checkedThumbColor = Lime)
                 )
             }
