@@ -61,6 +61,7 @@ private fun Label(t: String) = Text(t, fontSize = 13.sp, fontWeight = FontWeight
 
 @Composable
 fun IsiSaldoScreen(vm: KasViewModel, onSelesai: () -> Unit) {
+    val ctx = LocalContext.current
     val trx by vm.transaksi.collectAsStateWithLifecycle()
     val r = remember(trx) { hitungBulan(trx) }
     var nominal by remember { mutableStateOf("") }
@@ -68,6 +69,7 @@ fun IsiSaldoScreen(vm: KasViewModel, onSelesai: () -> Unit) {
     var tujuan by remember { mutableStateOf("Mobile Banking") }
     var catatan by remember { mutableStateOf("") }
     var targetResetAkun by remember { mutableStateOf<String?>(null) }
+    var tampilkanDialogBatalkanIsi by remember { mutableStateOf(false) }
     var tampilkanDialogHapusRiwayat by remember { mutableStateOf(false) }
     val n = nominal.toLongOrNull() ?: 0L
 
@@ -129,6 +131,15 @@ fun IsiSaldoScreen(vm: KasViewModel, onSelesai: () -> Unit) {
         }
         Spacer(Modifier.height(10.dp))
         OutlinedButton(
+            onClick = { tampilkanDialogBatalkanIsi = true },
+            modifier = Modifier.fillMaxWidth().height(52.dp),
+            shape = RoundedCornerShape(18.dp),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFC75100))
+        ) {
+            Text("Batalkan Isi Saldo Terakhir", fontWeight = FontWeight.Bold)
+        }
+        Spacer(Modifier.height(8.dp))
+        OutlinedButton(
             onClick = { tampilkanDialogHapusRiwayat = true },
             modifier = Modifier.fillMaxWidth().height(52.dp),
             shape = RoundedCornerShape(18.dp),
@@ -155,6 +166,30 @@ fun IsiSaldoScreen(vm: KasViewModel, onSelesai: () -> Unit) {
             },
             dismissButton = {
                 TextButton(onClick = { targetResetAkun = null }) {
+                    Text("Batal")
+                }
+            }
+        )
+    }
+
+    if (tampilkanDialogBatalkanIsi) {
+        AlertDialog(
+            onDismissRequest = { tampilkanDialogBatalkanIsi = false },
+            title = { Text("Batalkan Isi Saldo Terakhir?") },
+            text = { Text("Transaksi isi saldo terakhir akan dibatalkan/dihapus dan saldo akan kembali ke posisi sebelum diisi.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    tampilkanDialogBatalkanIsi = false
+                    vm.batalkanIsiSaldoTerakhir { sukses, pesan ->
+                        Toast.makeText(ctx, pesan, Toast.LENGTH_SHORT).show()
+                        if (sukses) onSelesai()
+                    }
+                }) {
+                    Text("Ya, Batalkan", color = Color(0xFFC75100), fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { tampilkanDialogBatalkanIsi = false }) {
                     Text("Batal")
                 }
             }

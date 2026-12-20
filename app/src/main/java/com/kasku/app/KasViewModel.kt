@@ -100,6 +100,21 @@ class KasViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    fun batalkanIsiSaldoTerakhir(onResult: (Boolean, String) -> Unit) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                getDao().hapusIsiSaldoTerakhir()
+                withContext(Dispatchers.Main) {
+                    onResult(true, "Isi saldo terakhir berhasil dibatalkan. Saldo kembali semula!")
+                }
+            } catch (e: Exception) {
+                withContext(Dispatchers.Main) {
+                    onResult(false, "Tidak ada transaksi isi saldo untuk dibatalkan.")
+                }
+            }
+        }
+    }
+
     private suspend fun cekBatas(k: String) {
         if (!prefs.reminder("batas", true)) return
         val dao = getDao()
