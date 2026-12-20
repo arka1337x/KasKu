@@ -228,6 +228,7 @@ fun TambahScreen(vm: KasViewModel, onSelesai: () -> Unit) {
     var kategori by remember { mutableStateOf(Kategori.semua.firstOrNull() ?: "Lainnya") }
     var sumberDana by remember { mutableStateOf("Mobile Banking") }
     var catatan by remember { mutableStateOf("") }
+    var tampilkanDialogBatalkanKeluar by remember { mutableStateOf(false) }
     val n = nominal.toLongOrNull() ?: 0L
 
     Column(Modifier.fillMaxSize().statusBarsPadding().imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
@@ -259,6 +260,39 @@ fun TambahScreen(vm: KasViewModel, onSelesai: () -> Unit) {
                 onSelesai()
             }
         }
+        Spacer(Modifier.height(10.dp))
+        OutlinedButton(
+            onClick = { tampilkanDialogBatalkanKeluar = true },
+            modifier = Modifier.fillMaxWidth().height(52.dp),
+            shape = RoundedCornerShape(18.dp),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFC75100))
+        ) {
+            Text("Batalkan Pengeluaran Terakhir", fontWeight = FontWeight.Bold)
+        }
         Spacer(Modifier.height(24.dp))
+    }
+
+    if (tampilkanDialogBatalkanKeluar) {
+        AlertDialog(
+            onDismissRequest = { tampilkanDialogBatalkanKeluar = false },
+            title = { Text("Batalkan Pengeluaran Terakhir?") },
+            text = { Text("Transaksi pengeluaran terakhir akan dibatalkan/dihapus dan saldo akan dikembalikan ke posisi semula.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    tampilkanDialogBatalkanKeluar = false
+                    vm.batalkanPengeluaranTerakhir { sukses, pesan ->
+                        Toast.makeText(ctx, pesan, Toast.LENGTH_SHORT).show()
+                        if (sukses) onSelesai()
+                    }
+                }) {
+                    Text("Ya, Batalkan", color = Color(0xFFC75100), fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { tampilkanDialogBatalkanKeluar = false }) {
+                    Text("Batal")
+                }
+            }
+        )
     }
 }

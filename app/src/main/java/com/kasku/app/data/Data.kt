@@ -49,6 +49,9 @@ interface KasDao {
 
     @Query("DELETE FROM transaksi WHERE id = (SELECT id FROM transaksi WHERE tipe = 'MASUK' ORDER BY tanggal DESC LIMIT 1)")
     suspend fun hapusIsiSaldoTerakhir()
+
+    @Query("DELETE FROM transaksi WHERE id = (SELECT id FROM transaksi WHERE tipe = 'KELUAR' ORDER BY tanggal DESC LIMIT 1)")
+    suspend fun hapusPengeluaranTerakhir()
 }
 
 @Database(entities = [Transaksi::class, Anggaran::class], version = 2, exportSchema = false)
