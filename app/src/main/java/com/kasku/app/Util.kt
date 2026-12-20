@@ -1,0 +1,99 @@
+package com.kasku.app
+
+import com.kasku.app.data.Transaksi
+import java.text.NumberFormat
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
+import java.util.Calendar
+import java.util.Locale
+
+object Tipe {
+    const val MASUK = "MASUK"
+    const val KELUAR = "KELUAR"
+}
+
+object Kategori {
+    val semua = listOf("Makan", "Jajan & kopi", "Transport", "Lainnya")
+    val batasAwal = mapOf(
+        "Makan" to 600_000L,
+        "Jajan & kopi" to 300_000L,
+        "Transport" to 250_000L,
+        "Lainnya" to 350_000L
+    )
+    val sumber = listOf("Kiriman ortu", "Gaji", "Beasiswa", "Lainnya")
+}
+
+private val idr = Locale("id", "ID")
+
+fun rp(n: Long): String {
+    val f = NumberFormat.getNumberInstance(idr).format(Math.abs(n))
+    return if (n < 0) "- Rp $f" else "Rp $f"
+}
+
+fun rpSingkat(n: Long): String = when {
+    n >= 1_000_000 -> String.format(Locale.US, "%.1fjt", n / 1_000_000.0).replace(".0jt", "jt")
+    n >= 1_000 -> "${n / 1_000}rb"
+    else -> "$n"
+}
+
+fun awalBulan(): Long {
+    val c = Calendar.getInstance()
+    c.set(Calendar.DAY_OF_MONTH, 1)
+    c.set(Calendar.HOUR_OF_DAY, 0)
+    c.set(Calendar.MINUTE, 0)
+    c.set(Calendar.SECOND, 0)
+    c.set(Calendar.MILLISECOND, 0)
+    return c.timeInMillis
+}
+
+fun hariSampaiKiriman(tgl: Int): Int {
+    val now = LocalDate.now()
+    var target = now.withDayOfMonth(minOf(tgl, now.lengthOfMonth()))
+    if (!target.isAfter(now)) {
+        val next = now.plusMonths(1)
+        target = next.withDayOfMonth(minOf(tgl, next.lengthOfMonth()))
+    }
+    return ChronoUnit.DAYS.between(now, target).toInt()
+}
+
+private fun tgl(ms: Long): LocalDate = Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault()).toLocalDate()
+
+fun labelTanggal(ms: Long): String {
+    val d = tgl(ms)
+    val today = LocalDate.now()
+    return when (d) {
+        today -> "Hari ini"
+        today.minusDays(1) -> "Kemarin"
+        else -> d.format(DateTimeFormatter.ofPattern("d MMM", idr))
+    }
+}
+
+fun tanggalHariIni(): String = LocalDate.now().format(DateTimeFormatter.ofPattern("d MMM yyyy", idr))
+
+data class Ringkasan(val masuk: Long, val keluar: Long, val perKategori: Map<String, Long>) {
+    val sisa: Long get() = masuk - keluar
+}
+
+fun hitungBulan(t: List<Transaksi>): Ringkasan {
+    val awal = awalBulan()
+    val b = t.filter { it.tanggal >= awal }
+    val keluar = b.filter { it.tipe == Tipe.KELUAR }
+    return Ringkasan(
+        masuk = b.filter { it.tipe == Tipe.MASUK }.sumOf { it.jumlah },
+        keluar = keluar.sumOf { it.jumlah },
+        perKategori = keluar.groupBy { it.kategori }.mapValues { e -> e.value.sumOf { it.jumlah } }
+    )
+}
+
+/** Jumlah hari berturut-turut (sampai hari ini/kemarin) yang ada catatannya. */
+fun hitungStreak(t: List<Transaksi>): Int {
+    val hari = t.map { tgl(it.tanggal).toEpochDay() }.toSet()
+    var d = LocalDate.now().toEpochDay()
+    if (d !in hari) d -= 1
+    var n = 0
+    while (d in hari) { n++; d-- }
+    return n
+}

@@ -1,0 +1,360 @@
+package com.kasku.app.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Logout
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.ChevronRight
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Savings
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.kasku.app.*
+
+private fun getAvatarBgColor(warna: String): Color = when (warna) {
+    "Hijau" -> Hijau
+    "Biru" -> Biru
+    "Amber" -> Amber
+    "Ink" -> Ink
+    else -> Lime
+}
+
+private fun getAvatarFgColor(warna: String): Color = when (warna) {
+    "Hijau", "Biru", "Amber", "Ink" -> Color.White
+    else -> Ink
+}
+
+@Composable
+fun ProfilScreen(vm: KasViewModel, onKeluar: () -> Unit) {
+    val trx by vm.transaksi.collectAsStateWithLifecycle()
+    val r = remember(trx) { hitungBulan(trx) }
+
+    var email by remember { mutableStateOf(vm.prefs.email) }
+    var namaLengkap by remember { mutableStateOf(vm.prefs.namaLengkap) }
+    var bio by remember { mutableStateOf(vm.prefs.bio) }
+    var avatarWarna by remember { mutableStateOf(vm.prefs.avatarWarna) }
+    var targetNama by remember { mutableStateOf(vm.prefs.targetNama) }
+    var targetNominal by remember { mutableLongStateOf(vm.prefs.targetNominal) }
+    var tgl by remember { mutableIntStateOf(vm.prefs.tanggalKiriman) }
+
+    val namaTampil = namaLengkap.ifBlank {
+        email.substringBefore("@").replaceFirstChar { it.uppercase() }.ifBlank { "Kamu" }
+    }
+
+    var dialogEditProfil by remember { mutableStateOf(false) }
+    var dialogEditTarget by remember { mutableStateOf(false) }
+    var dialogEditTanggal by remember { mutableStateOf(false) }
+
+    val terkumpul = r.sisa.coerceAtLeast(0)
+
+    Column(
+        Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Spacer(Modifier.height(24.dp))
+
+        // Avatar + Badge Edit
+        Box(
+            Modifier
+                .size(92.dp)
+                .clickable { dialogEditProfil = true },
+            contentAlignment = Alignment.Center
+        ) {
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .clip(CircleShape)
+                    .background(getAvatarBgColor(avatarWarna)),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    namaTampil.take(1).uppercase(),
+                    fontSize = 38.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = getAvatarFgColor(avatarWarna)
+                )
+            }
+            Box(
+                Modifier
+                    .size(28.dp)
+                    .align(Alignment.BottomEnd)
+                    .clip(CircleShape)
+                    .background(Ink)
+                    .border(2.dp, Color.White, CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(Icons.Outlined.Edit, "Edit Profil", tint = Lime, modifier = Modifier.size(14.dp))
+            }
+        }
+
+        Spacer(Modifier.height(12.dp))
+        Text(namaTampil, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+        Text(email, fontSize = 13.sp, color = Abu)
+
+        if (bio.isNotEmpty()) {
+            Spacer(Modifier.height(6.dp))
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = HijauMuda,
+                modifier = Modifier.padding(horizontal = 16.dp)
+            ) {
+                Text(
+                    bio,
+                    fontSize = 12.sp,
+                    color = Hijau,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                )
+            }
+        }
+
+        Spacer(Modifier.height(18.dp))
+
+        // Stats
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Stat("${hitungStreak(trx)} hari", "Streak catat", Modifier.weight(1f))
+            Stat(rpSingkat(terkumpul), "Sisa bulan ini", Modifier.weight(1f))
+            Stat("${trx.size}", "Transaksi", Modifier.weight(1f))
+        }
+
+        Spacer(Modifier.height(14.dp))
+
+        // Target Card (Clickable to edit)
+        Kartu(Modifier.clickable { dialogEditTarget = true }) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Outlined.Savings, null, tint = Hijau, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text("Target: $targetNama", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                }
+                Text("${rpSingkat(terkumpul)} / ${rpSingkat(targetNominal)}", fontSize = 13.sp, color = Abu)
+            }
+            Spacer(Modifier.height(10.dp))
+            Progres(if (targetNominal > 0) terkumpul.toFloat() / targetNominal else 0f, Hijau)
+            Spacer(Modifier.height(4.dp))
+            Text("Klik untuk ubah target tabungan", fontSize = 10.sp, color = Abu, modifier = Modifier.align(Alignment.End))
+        }
+
+        Spacer(Modifier.height(14.dp))
+
+        // Menu Profil
+        Kartu {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                BarisMenu(Icons.Outlined.Person, "Edit Profil", "Nama & Bio") { dialogEditProfil = true }
+                BarisMenu(Icons.Outlined.Savings, "Target Tabungan", targetNama) { dialogEditTarget = true }
+                BarisMenu(Icons.Outlined.CalendarMonth, "Tanggal Kiriman", "Tiap tgl $tgl") { dialogEditTanggal = true }
+                BarisMenu(Icons.AutoMirrored.Outlined.Logout, "Keluar", "") {
+                    vm.prefs.sudahLogin = false
+                    vm.prefs.email = ""
+                    vm.refreshUser()
+                    onKeluar()
+                }
+            }
+        }
+
+        Spacer(Modifier.height(110.dp))
+    }
+
+    // Dialog Edit Profil (Nama, Bio, & Warna Avatar)
+    if (dialogEditProfil) {
+        DialogEditProfil(
+            namaAwal = namaLengkap,
+            bioAwal = bio,
+            warnaAwal = avatarWarna,
+            onSimpan = { n, b, w ->
+                namaLengkap = n
+                bio = b
+                avatarWarna = w
+                vm.prefs.namaLengkap = n
+                vm.prefs.bio = b
+                vm.prefs.avatarWarna = w
+                dialogEditProfil = false
+            },
+            onBatal = { dialogEditProfil = false }
+        )
+    }
+
+    // Dialog Edit Target Tabungan
+    if (dialogEditTarget) {
+        DialogEditTarget(
+            namaTargetAwal = targetNama,
+            nominalAwal = targetNominal,
+            onSimpan = { n, nom ->
+                targetNama = n
+                targetNominal = nom
+                vm.prefs.targetNama = n
+                vm.prefs.targetNominal = nom
+                dialogEditTarget = false
+            },
+            onBatal = { dialogEditTarget = false }
+        )
+    }
+
+    // Dialog Edit Tanggal Kiriman
+    if (dialogEditTanggal) {
+        DialogAngka("Tanggal kiriman ortu (1-28)", tgl.toLong(),
+            onSimpan = {
+                val t = it.toInt().coerceIn(1, 28)
+                tgl = t
+                vm.prefs.tanggalKiriman = t
+                dialogEditTanggal = false
+            },
+            onBatal = { dialogEditTanggal = false }
+        )
+    }
+}
+
+@Composable
+private fun DialogEditProfil(
+    namaAwal: String,
+    bioAwal: String,
+    warnaAwal: String,
+    onSimpan: (String, String, String) -> Unit,
+    onBatal: () -> Unit
+) {
+    var n by remember { mutableStateOf(namaAwal) }
+    var b by remember { mutableStateOf(bioAwal) }
+    var w by remember { mutableStateOf(warnaAwal) }
+    val opsiWarna = listOf("Lime", "Hijau", "Biru", "Amber", "Ink")
+
+    AlertDialog(
+        onDismissRequest = onBatal,
+        title = { Text("Custom Profil", fontWeight = FontWeight.Bold) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                OutlinedTextField(
+                    value = n,
+                    onValueChange = { n = it },
+                    label = { Text("Nama Lengkap") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = b,
+                    onValueChange = { b = it },
+                    label = { Text("Status / Bio Anak Kos") },
+                    placeholder = { Text("contoh: Pejuang Skripsi 🎓") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Text("Warna Avatar:", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Abu)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    opsiWarna.forEach { o ->
+                        val bg = getAvatarBgColor(o)
+                        val selected = w == o
+                        Box(
+                            Modifier
+                                .size(36.dp)
+                                .clip(CircleShape)
+                                .background(bg)
+                                .then(if (selected) Modifier.border(3.dp, Ink, CircleShape) else Modifier)
+                                .clickable { w = o },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            if (selected) {
+                                Box(Modifier.size(10.dp).clip(CircleShape).background(if (o == "Lime") Ink else Color.White))
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onSimpan(n.trim(), b.trim(), w) }) {
+                Text("Simpan", fontWeight = FontWeight.Bold)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onBatal) { Text("Batal") }
+        }
+    )
+}
+
+@Composable
+private fun DialogEditTarget(
+    namaTargetAwal: String,
+    nominalAwal: Long,
+    onSimpan: (String, Long) -> Unit,
+    onBatal: () -> Unit
+) {
+    var n by remember { mutableStateOf(namaTargetAwal) }
+    var nom by remember { mutableStateOf(nominalAwal.toString()) }
+
+    AlertDialog(
+        onDismissRequest = onBatal,
+        title = { Text("Edit Target Tabungan", fontWeight = FontWeight.Bold) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                OutlinedTextField(
+                    value = n,
+                    onValueChange = { n = it },
+                    label = { Text("Nama Target") },
+                    placeholder = { Text("contoh: Laptop Baru / Mudik") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = nom,
+                    onValueChange = { nom = it.filter(Char::isDigit) },
+                    label = { Text("Nominal Target (Rp)") },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                val nilNom = nom.toLongOrNull() ?: nominalAwal
+                onSimpan(n.trim().ifBlank { "Target Tabungan" }, nilNom)
+            }) {
+                Text("Simpan", fontWeight = FontWeight.Bold)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onBatal) { Text("Batal") }
+        }
+    )
+}
+
+@Composable
+private fun Stat(v: String, l: String, modifier: Modifier) {
+    Kartu(modifier) {
+        Text(v, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+        Text(l, fontSize = 11.sp, color = Abu, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+    }
+}
+
+@Composable
+private fun BarisMenu(ikon: ImageVector, judul: String, nilai: String, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable(onClick = onClick),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        ChipIkon(ikon, Color(0xFFE9ECE7), Color(0xFF3F4A44))
+        Spacer(Modifier.width(12.dp))
+        Text(judul, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.weight(1f))
+        if (nilai.isNotEmpty()) Text(nilai, fontSize = 13.sp, color = Abu)
+        Icon(Icons.Outlined.ChevronRight, null, tint = Abu)
+    }
+}

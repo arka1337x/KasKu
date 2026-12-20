@@ -1,0 +1,133 @@
+package com.kasku.app.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.AccountBalanceWallet
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.kasku.app.*
+import com.kasku.app.data.Transaksi
+
+@Composable
+fun HomeScreen(vm: KasViewModel, onIsiSaldo: () -> Unit) {
+    val trx by vm.transaksi.collectAsStateWithLifecycle()
+    val ang by vm.anggaran.collectAsStateWithLifecycle()
+    val r = remember(trx) { hitungBulan(trx) }
+    val nama = vm.prefs.email.substringBefore("@").replaceFirstChar { it.uppercase() }.ifBlank { "Kamu" }
+    val warn = ang.filter { it.batas > 0 }
+        .maxByOrNull { (r.perKategori[it.kategori] ?: 0L).toFloat() / it.batas }
+    val warnPersen = warn?.let { ((r.perKategori[it.kategori] ?: 0L) * 100 / it.batas).toInt() } ?: 0
+
+    Column(
+        Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)
+    ) {
+        Spacer(Modifier.height(16.dp))
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("Selamat datang", fontSize = 13.sp, color = Abu)
+                Text(nama, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
+            }
+            Box(Modifier.size(44.dp).clip(CircleShape).background(Lime), contentAlignment = Alignment.Center) {
+                Text(nama.take(1), fontWeight = FontWeight.ExtraBold)
+            }
+        }
+        Spacer(Modifier.height(16.dp))
+
+        Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp), color = Ink) {
+            Column(Modifier.padding(20.dp)) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text("Sisa uang bulan ini", color = Color(0xFFB9C6BF), fontSize = 13.sp, modifier = Modifier.weight(1f))
+                    Button(
+                        onClick = onIsiSaldo,
+                        colors = ButtonDefaults.buttonColors(containerColor = Lime, contentColor = Ink),
+                        modifier = Modifier.height(44.dp)
+                    ) {
+                        Icon(Icons.Outlined.Add, null, Modifier.size(16.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text("Isi saldo", fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
+                    }
+                }
+                Text(rp(r.sisa), color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.ExtraBold)
+                Spacer(Modifier.height(10.dp))
+                Progres(if (r.masuk > 0) r.keluar.toFloat() / r.masuk else 0f, Lime, Color(0xFF2A3C34))
+                Spacer(Modifier.height(10.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    MiniStat("Masuk", rp(r.masuk), Modifier.weight(1f))
+                    MiniStat("Keluar", rp(r.keluar), Modifier.weight(1f))
+                }
+            }
+        }
+
+        if (warn != null && warnPersen >= 80) {
+            Spacer(Modifier.height(12.dp))
+            val sisa = (warn.batas - (r.perKategori[warn.kategori] ?: 0L)).coerceAtLeast(0)
+            Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp), color = AmberMuda) {
+                Text(
+                    "${warn.kategori} sudah $warnPersen%. Sisa jatah ${rp(sisa)}, tahan dulu ya.",
+                    color = Color(0xFF7A3A05), fontSize = 13.sp, lineHeight = 18.sp,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
+                )
+            }
+        }
+
+        Text("Kategori", fontWeight = FontWeight.Bold, fontSize = 16.sp, modifier = Modifier.padding(top = 18.dp, bottom = 8.dp))
+        Kartu {
+            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                ang.forEach { BarisKategori(it.kategori, r.perKategori[it.kategori] ?: 0L, it.batas) }
+            }
+        }
+
+        Text("Terbaru", fontWeight = FontWeight.Bold, fontSize = 16.sp, modifier = Modifier.padding(top = 18.dp, bottom = 8.dp))
+        Kartu {
+            if (trx.isEmpty()) {
+                Text("Belum ada transaksi. Tekan + untuk mulai mencatat.", color = Abu, fontSize = 13.sp)
+            } else {
+                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    trx.take(4).forEach { BarisTransaksi(it) }
+                }
+            }
+        }
+        Spacer(Modifier.height(110.dp))
+    }
+}
+
+@Composable
+private fun MiniStat(label: String, nilai: String, modifier: Modifier) {
+    Column(modifier.clip(RoundedCornerShape(14.dp)).background(Color(0xFF1B2E26)).padding(12.dp, 10.dp)) {
+        Text(label, color = Color(0xFFB9C6BF), fontSize = 12.sp)
+        Text(nilai, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+    }
+}
+
+@Composable
+fun BarisTransaksi(t: Transaksi) {
+    val masuk = t.tipe == Tipe.MASUK
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        if (masuk) ChipIkon(Icons.Outlined.AccountBalanceWallet, HijauMuda, Hijau)
+        else ChipIkon(ikonKategori(t.kategori), if (t.kategori == "Jajan & kopi") AmberMuda else HijauMuda,
+            if (t.kategori == "Jajan & kopi") Amber else Hijau)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(t.catatan.ifBlank { t.kategori }, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+            Text("${t.kategori} · ${labelTanggal(t.tanggal)}", fontSize = 12.sp, color = Abu)
+        }
+        Text(
+            (if (masuk) "+ " else "- ") + rp(t.jumlah),
+            fontWeight = FontWeight.Bold, fontSize = 14.sp, color = if (masuk) Hijau else Ink
+        )
+    }
+}

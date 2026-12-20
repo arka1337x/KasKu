@@ -1,0 +1,205 @@
+package com.kasku.app.ui
+
+import android.widget.Toast
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.kasku.app.*
+
+@Composable
+private fun Header(judul: String, onBack: () -> Unit) {
+    Row(Modifier.padding(top = 16.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Surface(onClick = onBack, shape = CircleShape, color = Color.White, shadowElevation = 3.dp, modifier = Modifier.size(44.dp)) {
+            Box(contentAlignment = Alignment.Center) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Kembali") }
+        }
+        Spacer(Modifier.width(12.dp))
+        Text(judul, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
+    }
+}
+
+@Composable
+private fun KolomNominal(nilai: String, onChange: (String) -> Unit) {
+    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp), color = Ink) {
+        Column(Modifier.padding(20.dp)) {
+            Text("Nominal", color = Color(0xFFB9C6BF), fontSize = 13.sp)
+            TextField(
+                value = nilai, onValueChange = { onChange(it.filter(Char::isDigit)) },
+                prefix = { Text("Rp ", color = Lime, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold) },
+                textStyle = TextStyle(fontSize = 38.sp, fontWeight = FontWeight.ExtraBold, color = Color.White),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true,
+                colors = TextFieldDefaults.colors(
+                    focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent,
+                    focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent,
+                    cursorColor = Lime
+                ),
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+    }
+}
+
+@Composable
+private fun Label(t: String) = Text(t, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(top = 10.dp, bottom = 6.dp))
+
+@Composable
+fun IsiSaldoScreen(vm: KasViewModel, onSelesai: () -> Unit) {
+    val trx by vm.transaksi.collectAsStateWithLifecycle()
+    val r = remember(trx) { hitungBulan(trx) }
+    var nominal by remember { mutableStateOf("500000") }
+    var sumber by remember { mutableStateOf(Kategori.sumber[0]) }
+    var tujuan by remember { mutableStateOf("Bank") }
+    var catatan by remember { mutableStateOf("") }
+    var tampilkanDialogReset by remember { mutableStateOf(false) }
+    var tampilkanDialogHapusRiwayat by remember { mutableStateOf(false) }
+    val n = nominal.toLongOrNull() ?: 0L
+
+    Column(Modifier.fillMaxSize().statusBarsPadding().imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
+        Header("Isi Saldo", onSelesai)
+        KolomNominal(nominal) { nominal = it }
+        BarisChip {
+            listOf(100_000L, 250_000L, 500_000L, 1_000_000L).forEach {
+                PilihChip(rpSingkat(it), n == it) { nominal = it.toString() }
+            }
+        }
+        Label("Sumber")
+        BarisChip { Kategori.sumber.forEach { PilihChip(it, sumber == it) { sumber = it } } }
+        Label("Masuk ke")
+        BarisChip { listOf("Tunai", "Bank", "E-wallet").forEach { PilihChip(it, tujuan == it) { tujuan = it } } }
+        Spacer(Modifier.height(10.dp))
+        KolomTeks(catatan, { catatan = it }, "Catatan (opsional)")
+        Spacer(Modifier.height(14.dp))
+        Kartu {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Text("Saldo setelah diisi", fontSize = 13.sp, color = Abu)
+                Text(rp(r.sisa + n), fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+            }
+        }
+        Spacer(Modifier.height(14.dp))
+        TombolUtama("Simpan saldo", enabled = n > 0) {
+            vm.tambah(n, Tipe.MASUK, sumber, catatan.ifBlank { "$sumber ($tujuan)" })
+            onSelesai()
+        }
+        Spacer(Modifier.height(10.dp))
+        OutlinedButton(
+            onClick = { tampilkanDialogReset = true },
+            modifier = Modifier.fillMaxWidth().height(52.dp),
+            shape = RoundedCornerShape(18.dp),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFC75100))
+        ) {
+            Text("Reset Saldo ke Rp 0", fontWeight = FontWeight.Bold)
+        }
+        Spacer(Modifier.height(8.dp))
+        OutlinedButton(
+            onClick = { tampilkanDialogHapusRiwayat = true },
+            modifier = Modifier.fillMaxWidth().height(52.dp),
+            shape = RoundedCornerShape(18.dp),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.Red)
+        ) {
+            Text("Hapus Semua Riwayat Transaksi", fontWeight = FontWeight.Bold)
+        }
+        Spacer(Modifier.height(24.dp))
+    }
+
+    if (tampilkanDialogReset) {
+        AlertDialog(
+            onDismissRequest = { tampilkanDialogReset = false },
+            title = { Text("Reset Saldo ke Rp 0?") },
+            text = { Text("Saldo saat ini akan disesuaikan menjadi Rp 0 melalui transaksi penyesuaian. Riwayat transaksi sebelumnya tetap aman.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    tampilkanDialogReset = false
+                    vm.resetSaldoToZero(r.sisa)
+                    onSelesai()
+                }) {
+                    Text("Ya, Reset Saldo", color = Color(0xFFC75100), fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { tampilkanDialogReset = false }) {
+                    Text("Batal")
+                }
+            }
+        )
+    }
+
+    if (tampilkanDialogHapusRiwayat) {
+        AlertDialog(
+            onDismissRequest = { tampilkanDialogHapusRiwayat = false },
+            title = { Text("Hapus Semua Riwayat?") },
+            text = { Text("Semua data transaksi akan dihapus permanen dari database dan saldo kembali menjadi Rp 0.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    tampilkanDialogHapusRiwayat = false
+                    vm.hapusSemuaRiwayat()
+                    onSelesai()
+                }) {
+                    Text("Ya, Hapus Semua", color = Color.Red, fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { tampilkanDialogHapusRiwayat = false }) {
+                    Text("Batal")
+                }
+            }
+        )
+    }
+}
+
+@Composable
+fun TambahScreen(vm: KasViewModel, onSelesai: () -> Unit) {
+    val ctx = LocalContext.current
+    val trx by vm.transaksi.collectAsStateWithLifecycle()
+    val r = remember(trx) { hitungBulan(trx) }
+    var nominal by remember { mutableStateOf("") }
+    var kategori by remember { mutableStateOf(Kategori.semua.firstOrNull() ?: "Lainnya") }
+    var catatan by remember { mutableStateOf("") }
+    val n = nominal.toLongOrNull() ?: 0L
+
+    Column(Modifier.fillMaxSize().statusBarsPadding().imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
+        Header("Catat Pengeluaran", onSelesai)
+        Kartu {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Text("Sisa Saldo Saat Ini", fontSize = 13.sp, color = Abu)
+                Text(rp(r.sisa), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = if (r.sisa > 0) Ink else Color.Red)
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        KolomNominal(nominal) { nominal = it }
+        Label("Kategori")
+        BarisChip { Kategori.semua.forEach { PilihChip(it, kategori == it) { kategori = it } } }
+        Spacer(Modifier.height(10.dp))
+        KolomTeks(catatan, { catatan = it }, "Catatan (contoh: kopi susu)")
+        Spacer(Modifier.height(10.dp))
+        Text("Tanggal: ${tanggalHariIni()}", fontSize = 13.sp, color = Abu)
+        Spacer(Modifier.height(18.dp))
+        TombolUtama("Simpan", enabled = n > 0 && r.sisa > 0 && n <= r.sisa) {
+            if (r.sisa <= 0) {
+                Toast.makeText(ctx, "Saldo kosong! Harap isi saldo terlebih dahulu.", Toast.LENGTH_SHORT).show()
+            } else if (n > r.sisa) {
+                Toast.makeText(ctx, "Saldo tidak cukup! Sisa saldo kamu ${rp(r.sisa)}.", Toast.LENGTH_SHORT).show()
+            } else {
+                vm.tambah(n, Tipe.KELUAR, kategori, catatan.ifBlank { kategori })
+                onSelesai()
+            }
+        }
+        Spacer(Modifier.height(24.dp))
+    }
+}

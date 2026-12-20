@@ -1,0 +1,76 @@
+package com.kasku.app.data
+
+import android.content.Context
+import androidx.room.*
+import kotlinx.coroutines.flow.Flow
+
+@Entity(tableName = "transaksi")
+data class Transaksi(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val jumlah: Long,
+    val tipe: String,       // "MASUK" atau "KELUAR"
+    val kategori: String,   // kategori pengeluaran, atau sumber dana untuk pemasukan
+    val catatan: String,
+    val tanggal: Long
+)
+
+@Entity(tableName = "anggaran")
+data class Anggaran(
+    @PrimaryKey val kategori: String,
+    val batas: Long
+)
+
+@Dao
+interface KasDao {
+    @Query("SELECT * FROM transaksi ORDER BY tanggal DESC")
+    fun semuaTransaksi(): Flow<List<Transaksi>>
+
+    @Insert
+    suspend fun tambah(t: Transaksi)
+
+    @Query("SELECT * FROM anggaran ORDER BY kategori")
+    fun semuaAnggaran(): Flow<List<Anggaran>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun simpanAnggaran(a: Anggaran)
+
+    @Query("SELECT COUNT(*) FROM anggaran")
+    suspend fun jumlahAnggaran(): Int
+
+    @Query("SELECT batas FROM anggaran WHERE kategori = :k")
+    suspend fun batas(k: String): Long?
+
+    @Query("SELECT COALESCE(SUM(jumlah), 0) FROM transaksi WHERE tipe = 'KELUAR' AND kategori = :k AND tanggal >= :dari")
+    suspend fun totalKeluar(k: String, dari: Long): Long
+
+    @Query("DELETE FROM transaksi")
+    suspend fun hapusSemuaTransaksi()
+}
+
+@Database(entities = [Transaksi::class, Anggaran::class], version = 1, exportSchema = false)
+abstract class KasDatabase : RoomDatabase() {
+    abstract fun dao(): KasDao
+
+    companion object {
+        @Volatile private var inst: KasDatabase? = null
+        private var currentSafeEmail: String = ""
+
+        fun get(c: Context, email: String = ""): KasDatabase {
+            val safe = email.lowercase().trim().ifBlank { "guest" }.replace(Regex("[^a-z0-9]"), "_")
+            val dbName = "kasku_$safe.db"
+            if (inst != null && currentSafeEmail == safe) return inst!!
+            return synchronized(this) {
+                if (inst != null && currentSafeEmail == safe) {
+                    inst!!
+                } else {
+                    inst?.close()
+                    Room.databaseBuilder(c.applicationContext, KasDatabase::class.java, dbName)
+                        .build().also {
+                            inst = it
+                            currentSafeEmail = safe
+                        }
+                }
+            }
+        }
+    }
+}
