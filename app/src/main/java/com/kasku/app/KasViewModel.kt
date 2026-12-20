@@ -58,13 +58,32 @@ class KasViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch { getDao().simpanAnggaran(Anggaran(kategori, batas)) }
     }
 
-    fun resetSaldoToZero(currentSisa: Long) {
+    fun resetAkunToZero(trxList: List<Transaksi>, akunTarget: String) {
         viewModelScope.launch {
             val dao = getDao()
-            if (currentSisa > 0) {
-                dao.tambah(Transaksi(jumlah = currentSisa, tipe = Tipe.KELUAR, kategori = "Penyesuaian", akun = "Bank", catatan = "Reset saldo ke Rp 0", tanggal = System.currentTimeMillis()))
-            } else if (currentSisa < 0) {
-                dao.tambah(Transaksi(jumlah = -currentSisa, tipe = Tipe.MASUK, kategori = "Penyesuaian", akun = "Bank", catatan = "Reset saldo ke Rp 0", tanggal = System.currentTimeMillis()))
+            val akunSaldo = hitungSaldoAkun(trxList)
+            when (akunTarget) {
+                "Tunai" -> {
+                    if (akunSaldo.tunai > 0) {
+                        dao.tambah(Transaksi(jumlah = akunSaldo.tunai, tipe = Tipe.KELUAR, kategori = "Penyesuaian", akun = "Tunai", catatan = "Reset Tunai ke Rp 0", tanggal = System.currentTimeMillis()))
+                    } else if (akunSaldo.tunai < 0) {
+                        dao.tambah(Transaksi(jumlah = -akunSaldo.tunai, tipe = Tipe.MASUK, kategori = "Penyesuaian", akun = "Tunai", catatan = "Reset Tunai ke Rp 0", tanggal = System.currentTimeMillis()))
+                    }
+                }
+                "Mobile Banking" -> {
+                    if (akunSaldo.bank > 0) {
+                        dao.tambah(Transaksi(jumlah = akunSaldo.bank, tipe = Tipe.KELUAR, kategori = "Penyesuaian", akun = "Mobile Banking", catatan = "Reset M-Banking ke Rp 0", tanggal = System.currentTimeMillis()))
+                    } else if (akunSaldo.bank < 0) {
+                        dao.tambah(Transaksi(jumlah = -akunSaldo.bank, tipe = Tipe.MASUK, kategori = "Penyesuaian", akun = "Mobile Banking", catatan = "Reset M-Banking ke Rp 0", tanggal = System.currentTimeMillis()))
+                    }
+                }
+                "E-Wallet" -> {
+                    if (akunSaldo.ewallet > 0) {
+                        dao.tambah(Transaksi(jumlah = akunSaldo.ewallet, tipe = Tipe.KELUAR, kategori = "Penyesuaian", akun = "E-Wallet", catatan = "Reset E-Wallet ke Rp 0", tanggal = System.currentTimeMillis()))
+                    } else if (akunSaldo.ewallet < 0) {
+                        dao.tambah(Transaksi(jumlah = -akunSaldo.ewallet, tipe = Tipe.MASUK, kategori = "Penyesuaian", akun = "E-Wallet", catatan = "Reset E-Wallet ke Rp 0", tanggal = System.currentTimeMillis()))
+                    }
+                }
             }
         }
     }

@@ -100,9 +100,10 @@ data class Ringkasan(val masuk: Long, val keluar: Long, val perKategori: Map<Str
 fun hitungBulan(t: List<Transaksi>): Ringkasan {
     val awal = awalBulan()
     val b = t.filter { it.tanggal >= awal }
-    val keluar = b.filter { it.tipe == Tipe.KELUAR }
+    val normal = b.filter { it.kategori != "Penyesuaian" }
+    val keluar = normal.filter { it.tipe == Tipe.KELUAR }
     return Ringkasan(
-        masuk = b.filter { it.tipe == Tipe.MASUK }.sumOf { it.jumlah },
+        masuk = normal.filter { it.tipe == Tipe.MASUK }.sumOf { it.jumlah },
         keluar = keluar.sumOf { it.jumlah },
         perKategori = keluar.groupBy { it.kategori }.mapValues { e -> e.value.sumOf { it.jumlah } }
     )
@@ -111,9 +112,10 @@ fun hitungBulan(t: List<Transaksi>): Ringkasan {
 fun hitungHari(t: List<Transaksi>): Ringkasan {
     val awal = awalHari()
     val b = t.filter { it.tanggal >= awal }
-    val keluar = b.filter { it.tipe == Tipe.KELUAR }
+    val normal = b.filter { it.kategori != "Penyesuaian" }
+    val keluar = normal.filter { it.tipe == Tipe.KELUAR }
     return Ringkasan(
-        masuk = b.filter { it.tipe == Tipe.MASUK }.sumOf { it.jumlah },
+        masuk = normal.filter { it.tipe == Tipe.MASUK }.sumOf { it.jumlah },
         keluar = keluar.sumOf { it.jumlah },
         perKategori = keluar.groupBy { it.kategori }.mapValues { e -> e.value.sumOf { it.jumlah } }
     )
@@ -122,9 +124,10 @@ fun hitungHari(t: List<Transaksi>): Ringkasan {
 fun hitungMinggu(t: List<Transaksi>): Ringkasan {
     val awal = awalMinggu()
     val b = t.filter { it.tanggal >= awal }
-    val keluar = b.filter { it.tipe == Tipe.KELUAR }
+    val normal = b.filter { it.kategori != "Penyesuaian" }
+    val keluar = normal.filter { it.tipe == Tipe.KELUAR }
     return Ringkasan(
-        masuk = b.filter { it.tipe == Tipe.MASUK }.sumOf { it.jumlah },
+        masuk = normal.filter { it.tipe == Tipe.MASUK }.sumOf { it.jumlah },
         keluar = keluar.sumOf { it.jumlah },
         perKategori = keluar.groupBy { it.kategori }.mapValues { e -> e.value.sumOf { it.jumlah } }
     )
@@ -150,9 +153,9 @@ fun hitungSaldoAkun(t: List<Transaksi>): SaldoAkun {
     var ewallet = 0L
     t.forEach { trx ->
         val amt = if (trx.tipe == Tipe.MASUK) trx.jumlah else -trx.jumlah
-        when (trx.akun) {
-            "Tunai" -> tunai += amt
-            "E-Wallet", "E-wallet" -> ewallet += amt
+        when (trx.akun.lowercase().replace("-", "").replace(" ", "")) {
+            "tunai" -> tunai += amt
+            "ewallet", "e wallet" -> ewallet += amt
             else -> bank += amt
         }
     }

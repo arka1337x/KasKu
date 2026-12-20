@@ -67,7 +67,7 @@ fun IsiSaldoScreen(vm: KasViewModel, onSelesai: () -> Unit) {
     var sumber by remember { mutableStateOf(Kategori.sumber[0]) }
     var tujuan by remember { mutableStateOf("Mobile Banking") }
     var catatan by remember { mutableStateOf("") }
-    var tampilkanDialogReset by remember { mutableStateOf(false) }
+    var targetResetAkun by remember { mutableStateOf<String?>(null) }
     var tampilkanDialogHapusRiwayat by remember { mutableStateOf(false) }
     val n = nominal.toLongOrNull() ?: 0L
 
@@ -97,16 +97,35 @@ fun IsiSaldoScreen(vm: KasViewModel, onSelesai: () -> Unit) {
             vm.tambah(n, Tipe.MASUK, sumber, tujuan, catatan.ifBlank { "$sumber ($tujuan)" })
             onSelesai()
         }
-        Spacer(Modifier.height(10.dp))
-        OutlinedButton(
-            onClick = { tampilkanDialogReset = true },
-            modifier = Modifier.fillMaxWidth().height(52.dp),
-            shape = RoundedCornerShape(18.dp),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFC75100))
-        ) {
-            Text("Reset Saldo ke Rp 0", fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(14.dp))
+        Label("Reset Saldo Akun (Satu per satu)")
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+            OutlinedButton(
+                onClick = { targetResetAkun = "Tunai" },
+                modifier = Modifier.weight(1f).height(48.dp),
+                shape = RoundedCornerShape(16.dp),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFC75100))
+            ) {
+                Text("Reset Tunai", fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+            }
+            OutlinedButton(
+                onClick = { targetResetAkun = "Mobile Banking" },
+                modifier = Modifier.weight(1f).height(48.dp),
+                shape = RoundedCornerShape(16.dp),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFC75100))
+            ) {
+                Text("Reset M-Banking", fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+            }
+            OutlinedButton(
+                onClick = { targetResetAkun = "E-Wallet" },
+                modifier = Modifier.weight(1f).height(48.dp),
+                shape = RoundedCornerShape(16.dp),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFC75100))
+            ) {
+                Text("Reset E-Wallet", fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+            }
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(10.dp))
         OutlinedButton(
             onClick = { tampilkanDialogHapusRiwayat = true },
             modifier = Modifier.fillMaxWidth().height(52.dp),
@@ -118,22 +137,22 @@ fun IsiSaldoScreen(vm: KasViewModel, onSelesai: () -> Unit) {
         Spacer(Modifier.height(24.dp))
     }
 
-    if (tampilkanDialogReset) {
+    targetResetAkun?.let { akun ->
         AlertDialog(
-            onDismissRequest = { tampilkanDialogReset = false },
-            title = { Text("Reset Saldo ke Rp 0?") },
-            text = { Text("Saldo saat ini akan disesuaikan menjadi Rp 0 melalui transaksi penyesuaian. Riwayat transaksi sebelumnya tetap aman.") },
+            onDismissRequest = { targetResetAkun = null },
+            title = { Text("Reset $akun ke Rp 0?") },
+            text = { Text("Saldo akun $akun saat ini akan disesuaikan menjadi Rp 0 melalui transaksi penyesuaian. Riwayat akun lainnya tetap aman.") },
             confirmButton = {
                 TextButton(onClick = {
-                    tampilkanDialogReset = false
-                    vm.resetSaldoToZero(r.sisa)
+                    targetResetAkun = null
+                    vm.resetAkunToZero(trx, akun)
                     onSelesai()
                 }) {
-                    Text("Ya, Reset Saldo", color = Color(0xFFC75100), fontWeight = FontWeight.Bold)
+                    Text("Ya, Reset $akun", color = Color(0xFFC75100), fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
-                TextButton(onClick = { tampilkanDialogReset = false }) {
+                TextButton(onClick = { targetResetAkun = null }) {
                     Text("Batal")
                 }
             }
