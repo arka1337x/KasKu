@@ -46,7 +46,8 @@ fun KasKuApp(vm: KasViewModel) {
             composable("profil") {
                 ProfilScreen(vm) { nav.navigate("login") { popUpTo(0) } }
             }
-            composable("isi_saldo") { IsiSaldoScreen(vm) { nav.popBackStack() } }
+            composable("isi_saldo") { IsiSaldoScreen(vm, onTransfer = { nav.navigate("transfer") }) { nav.popBackStack() } }
+            composable("transfer") { TransferScreen(vm) { nav.popBackStack() } }
             composable("tambah") { TambahScreen(vm) { nav.popBackStack() } }
         }
         if (route in utama) {

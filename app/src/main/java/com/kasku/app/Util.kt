@@ -100,7 +100,7 @@ data class Ringkasan(val masuk: Long, val keluar: Long, val perKategori: Map<Str
 fun hitungBulan(t: List<Transaksi>): Ringkasan {
     val awal = awalBulan()
     val b = t.filter { it.tanggal >= awal }
-    val normal = b.filter { it.kategori != "Penyesuaian" }
+    val normal = b.filter { it.kategori != "Penyesuaian" && it.kategori != "Transfer" }
     val keluar = normal.filter { it.tipe == Tipe.KELUAR }
     return Ringkasan(
         masuk = normal.filter { it.tipe == Tipe.MASUK }.sumOf { it.jumlah },
@@ -112,7 +112,7 @@ fun hitungBulan(t: List<Transaksi>): Ringkasan {
 fun hitungHari(t: List<Transaksi>): Ringkasan {
     val awal = awalHari()
     val b = t.filter { it.tanggal >= awal }
-    val normal = b.filter { it.kategori != "Penyesuaian" }
+    val normal = b.filter { it.kategori != "Penyesuaian" && it.kategori != "Transfer" }
     val keluar = normal.filter { it.tipe == Tipe.KELUAR }
     return Ringkasan(
         masuk = normal.filter { it.tipe == Tipe.MASUK }.sumOf { it.jumlah },
@@ -124,7 +124,7 @@ fun hitungHari(t: List<Transaksi>): Ringkasan {
 fun hitungMinggu(t: List<Transaksi>): Ringkasan {
     val awal = awalMinggu()
     val b = t.filter { it.tanggal >= awal }
-    val normal = b.filter { it.kategori != "Penyesuaian" }
+    val normal = b.filter { it.kategori != "Penyesuaian" && it.kategori != "Transfer" }
     val keluar = normal.filter { it.tipe == Tipe.KELUAR }
     return Ringkasan(
         masuk = normal.filter { it.tipe == Tipe.MASUK }.sumOf { it.jumlah },

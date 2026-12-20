@@ -130,6 +130,15 @@ class KasViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    fun transferAkun(jumlah: Long, dariAkun: String, keAkun: String, catatan: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val dao = getDao()
+            val currentTime = System.currentTimeMillis()
+            dao.tambah(Transaksi(jumlah = jumlah, tipe = Tipe.KELUAR, kategori = "Transfer", akun = dariAkun, catatan = catatan.ifBlank { "Transfer ke $keAkun" }, tanggal = currentTime))
+            dao.tambah(Transaksi(jumlah = jumlah, tipe = Tipe.MASUK, kategori = "Transfer", akun = keAkun, catatan = catatan.ifBlank { "Transfer dari $dariAkun" }, tanggal = currentTime + 1))
+        }
+    }
+
     private suspend fun cekBatas(k: String) {
         if (!prefs.reminder("batas", true)) return
         val dao = getDao()

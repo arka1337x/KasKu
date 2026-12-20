@@ -60,7 +60,7 @@ private fun KolomNominal(nilai: String, onChange: (String) -> Unit) {
 private fun Label(t: String) = Text(t, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(top = 10.dp, bottom = 6.dp))
 
 @Composable
-fun IsiSaldoScreen(vm: KasViewModel, onSelesai: () -> Unit) {
+fun IsiSaldoScreen(vm: KasViewModel, onTransfer: () -> Unit, onSelesai: () -> Unit) {
     val ctx = LocalContext.current
     val trx by vm.transaksi.collectAsStateWithLifecycle()
     val r = remember(trx) { hitungBulan(trx) }
@@ -137,6 +137,15 @@ fun IsiSaldoScreen(vm: KasViewModel, onSelesai: () -> Unit) {
             colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFC75100))
         ) {
             Text("Batalkan Isi Saldo Terakhir", fontWeight = FontWeight.Bold)
+        }
+        Spacer(Modifier.height(10.dp))
+        OutlinedButton(
+            onClick = onTransfer,
+            modifier = Modifier.fillMaxWidth().height(52.dp),
+            shape = RoundedCornerShape(18.dp),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = Ink)
+        ) {
+            Text("Transfer Saldo Antar Akun", fontWeight = FontWeight.Bold)
         }
         Spacer(Modifier.height(8.dp))
         OutlinedButton(
@@ -294,5 +303,42 @@ fun TambahScreen(vm: KasViewModel, onSelesai: () -> Unit) {
                 }
             }
         )
+    }
+}
+
+@Composable
+fun TransferScreen(vm: KasViewModel, onSelesai: () -> Unit) {
+    val ctx = LocalContext.current
+    var nominal by remember { mutableStateOf("") }
+    var dariAkun by remember { mutableStateOf("Mobile Banking") }
+    var keAkun by remember { mutableStateOf("Tunai") }
+    var catatan by remember { mutableStateOf("") }
+    val n = nominal.toLongOrNull() ?: 0L
+
+    Column(Modifier.fillMaxSize().statusBarsPadding().imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
+        Header("Transfer Saldo", onSelesai)
+        KolomNominal(nominal) { nominal = it }
+        BarisChip {
+            listOf(50_000L, 100_000L, 250_000L, 500_000L).forEach {
+                PilihChip(rpSingkat(it), n == it) { nominal = it.toString() }
+            }
+        }
+        Label("Dari Akun (Sumber)")
+        BarisChip { listOf("Tunai", "Mobile Banking", "E-Wallet").forEach { PilihChip(it, dariAkun == it) { dariAkun = it } } }
+        Label("Ke Akun (Tujuan)")
+        BarisChip { listOf("Tunai", "Mobile Banking", "E-Wallet").forEach { PilihChip(it, keAkun == it) { keAkun = it } } }
+        Spacer(Modifier.height(10.dp))
+        KolomTeks(catatan, { catatan = it }, "Catatan (opsional)")
+        Spacer(Modifier.height(14.dp))
+        TombolUtama("Transfer Saldo", enabled = n > 0 && dariAkun != keAkun) {
+            if (dariAkun == keAkun) {
+                Toast.makeText(ctx, "Akun sumber dan tujuan tidak boleh sama!", Toast.LENGTH_SHORT).show()
+            } else {
+                vm.transferAkun(n, dariAkun, keAkun, catatan.ifBlank { "Transfer dari $dariAkun ke $keAkun" })
+                Toast.makeText(ctx, "Transfer berhasil!", Toast.LENGTH_SHORT).show()
+                onSelesai()
+            }
+        }
+        Spacer(Modifier.height(24.dp))
     }
 }
