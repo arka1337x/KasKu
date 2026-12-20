@@ -63,7 +63,7 @@ private fun Label(t: String) = Text(t, fontSize = 13.sp, fontWeight = FontWeight
 fun IsiSaldoScreen(vm: KasViewModel, onSelesai: () -> Unit) {
     val trx by vm.transaksi.collectAsStateWithLifecycle()
     val r = remember(trx) { hitungBulan(trx) }
-    var nominal by remember { mutableStateOf("500000") }
+    var nominal by remember { mutableStateOf("") }
     var sumber by remember { mutableStateOf(Kategori.sumber[0]) }
     var tujuan by remember { mutableStateOf("Mobile Banking") }
     var catatan by remember { mutableStateOf("") }
