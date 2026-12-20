@@ -6,7 +6,7 @@
 [![Kotlin Coroutines](https://img.shields.io/badge/Kotlin-Coroutines-%237F52FF.svg?logo=kotlin&logoColor=white)](https://kotlinlang.org)
 [![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-UI-4285F4?logo=jetpackcompose&logoColor=white)](https://developer.android.com/jetpack/compose)
 [![Material 3](https://img.shields.io/badge/Material%203-Design-757575?logo=materialdesign&logoColor=white)](https://m3.material.io)
-[![Min SDK](https://img.shields.io/badge/Min%20SDK-26%2B-green.svg)](https://developer.android.com)
+[![Min SDK](https://img.shields.io/badge/Min%20SDK-24%2B-green.svg)](https://developer.android.com)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 *Solusi cerdas kelola keuangan, dompet aman sampai akhir bulan!* 🍜✨
@@ -24,6 +24,8 @@
 ## ✨ Fitur Utama
 
 - 📊 **Dashboard Keuangan Komprehensif**: Pantau total saldo, ringkasan pemasukan, dan pengeluaran secara real-time dengan visualisasi yang intuitif.
+- 💳 **Kategori Saldo Akun (Tunai, Mobile Banking, E-Wallet)**: Kelola dan pantau rincian saldo berdasarkan tempat penyimpanan uang (Tunai, M-Banking, dan E-Wallet) saat melakukan *Top Up* atau pencatatan pengeluaran.
+- 📈 **Fitur Rekap Keuangan Fleksibel**: Lihat rekapitulasi keuangan (pemasukan, pengeluaran, dan sisa saldo) berdasarkan **Hari Ini**, **Minggu Ini**, dan **Bulan Ini** langsung dari halaman Profil.
 - 💸 **Pencatatan Transaksi Cepat**: Catat pemasukan, pengeluaran, atau lakukan *Top Up* / isi saldo dompet dalam hitungan detik.
 - 🎯 **Manajemen Anggaran & Alert 80%**: Tetapkan batas anggaran per kategori (makanan, kos, transport, dll.). Aplikasi akan memberikan peringatan otomatis saat pengeluaran mendekati atau mencapai **80%** dari batas anggaran.
 - ⏰ **Pengingat Pintar (Smart Reminders)**: Jadwal notifikasi otomatis menggunakan `WorkManager` & Kotlin Coroutines untuk pengingat harian jam 20.00, tagihan kos, pengingat patungan, hingga laporan keuangan mingguan.
@@ -47,9 +49,9 @@ KasKu memanfaatkan fitur-fitur powerful dari **Kotlin** untuk performa yang opti
 - **Asynchronous**: Kotlin Coroutines & `StateFlow`
 - **UI Toolkit**: [Jetpack Compose](https://developer.android.com/jetpack/compose) + [Material 3](https://m3.material.io)
 - **Arsitektur**: MVVM (Model-View-ViewModel)
-- **Database Lokal**: [Room Database](https://developer.android.com/training/data-storage/room) untuk penyimpanan transaksi & anggaran
+- **Database Lokal**: [Room Database](https://developer.android.com/training/data-storage/room) untuk penyimpanan transaksi & anggaran (dengan *destructive migration support*)
 - **Background Work**: [WorkManager](https://developer.android.com/topic/libraries/architecture/workmanager) dengan CoroutineWorker untuk penjadwalan pengingat & notifikasi
-- **Penyimpanan Pref**: DataStore / SharedPreferences untuk sesi login & preferensi pengguna
+- **Penyimpanan Pref**: SharedPreferences / Prefs helper untuk sesi login & preferensi pengguna
 
 ---
 
@@ -61,17 +63,18 @@ com.kasku.app/
 ├── data/               # Room Database (Entity, DAO, Database) & Prefs
 ├── notif/              # Notifikasi sistem & ReminderWorker (WorkManager + Coroutines)
 ├── ui/                 # Kumpulan Screen Jetpack Compose (100% Kotlin UI)
-│   ├── HomeScreen.kt       # Dashboard utama & ringkasan
+│   ├── HomeScreen.kt       # Dashboard utama & ringkasan saldo akun
 │   ├── AnggaranScreen.kt   # Pengaturan & monitoring budget
 │   ├── PengingatScreen.kt  # Pengaturan jadwal notifikasi
-│   ├── ProfilScreen.kt     # Halaman profil & akun
+│   ├── ProfilScreen.kt     # Halaman profil, target tabungan & rekap keuangan
 │   ├── LoginScreen.kt      # Autentikasi lokal
 │   ├── RegisterScreen.kt   # Pendaftaran akun
-│   ├── FormScreens.kt      # Form Tambah Transaksi & Isi Saldo
+│   ├── FormScreens.kt      # Form Tambah Transaksi & Isi Saldo (dengan pilihan akun)
 │   └── Components.kt       # Komponen UI reusable (M3)
 │
 ├── KasViewModel.kt     # ViewModel utama (State management, Coroutines & business logic)
 ├── KasKuApp.kt         # Application class
+├── Util.kt             # Utility functions (Formatter Rupiah, kalkulasi rekap & akun)
 └── MainActivity.kt     # Entry point & Navigasi utama
 ```
 
@@ -86,15 +89,7 @@ com.kasku.app/
 2. Buka **Android Studio** (disarankan versi Hedgehog, Iguana, Koala, atau yang lebih baru).
 3. Pilih **File > Open** dan arahkan ke folder `KasKu`.
 4. Tunggu proses **Gradle Sync** selesai (pastikan terhubung internet untuk mengunduh dependensi pertama kali).
-5. Jalankan aplikasi pada **Emulator** atau **Perangkat Fisik** (Minimal Android 8.0 / API 26).
-
----
-
-## 📝 Catatan Pengembangan
-
-- **Autentikasi**: Saat ini menggunakan autentikasi lokal (email valid & password min. 8 karakter) yang siap dihubungkan ke Firebase Authentication.
-- **Tombol Tambahan**: Tombol Google Sign-In, Lupa Password, dan Daftar Baru menampilkan toast interaktif *"segera hadir"*.
-- **WorkManager & Coroutines**: Pengingat otomatis berjalan di latar belakang menggunakan CoroutineWorker (dapat sedikit bergeser beberapa menit tergantung kebijakan optimalisasi baterai sistem operasi Android).
+5. Jalankan aplikasi pada **Emulator** atau **Perangkat Fisik** (Minimal Android 7.0 / API 24).
 
 ---
 
