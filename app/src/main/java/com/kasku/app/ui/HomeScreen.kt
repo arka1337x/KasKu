@@ -27,6 +27,7 @@ fun HomeScreen(vm: KasViewModel, onIsiSaldo: () -> Unit) {
     val trx by vm.transaksi.collectAsStateWithLifecycle()
     val ang by vm.anggaran.collectAsStateWithLifecycle()
     val r = remember(trx) { hitungBulan(trx) }
+    val saldoAkun = remember(trx) { hitungSaldoAkun(trx) }
     val nama = vm.prefs.email.substringBefore("@").replaceFirstChar { it.uppercase() }.ifBlank { "Kamu" }
     val warn = ang.filter { it.batas > 0 }
         .maxByOrNull { (r.perKategori[it.kategori] ?: 0L).toFloat() / it.batas }
@@ -72,6 +73,18 @@ fun HomeScreen(vm: KasViewModel, onIsiSaldo: () -> Unit) {
             }
         }
 
+        Spacer(Modifier.height(14.dp))
+        // Breakdown Akun Saldo (Tunai, Mobile Banking, E-Wallet)
+        Kartu {
+            Text("Kategori Saldo Akun", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+            Spacer(Modifier.height(10.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                MiniAkun("Tunai", rp(saldoAkun.tunai), Modifier.weight(1f))
+                MiniAkun("Mobile Banking", rp(saldoAkun.bank), Modifier.weight(1f))
+                MiniAkun("E-Wallet", rp(saldoAkun.ewallet), Modifier.weight(1f))
+            }
+        }
+
         if (warn != null && warnPersen >= 80) {
             Spacer(Modifier.height(12.dp))
             val sisa = (warn.batas - (r.perKategori[warn.kategori] ?: 0L)).coerceAtLeast(0)
@@ -110,6 +123,14 @@ private fun MiniStat(label: String, nilai: String, modifier: Modifier) {
     Column(modifier.clip(RoundedCornerShape(14.dp)).background(Color(0xFF1B2E26)).padding(12.dp, 10.dp)) {
         Text(label, color = Color(0xFFB9C6BF), fontSize = 12.sp)
         Text(nilai, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+    }
+}
+
+@Composable
+private fun MiniAkun(label: String, nilai: String, modifier: Modifier) {
+    Column(modifier.clip(RoundedCornerShape(14.dp)).background(Color(0xFFF3F4EF)).padding(10.dp, 8.dp)) {
+        Text(label, color = Abu, fontSize = 11.sp, maxLines = 1)
+        Text(nilai, color = Ink, fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 1)
     }
 }
 

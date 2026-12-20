@@ -65,7 +65,7 @@ fun IsiSaldoScreen(vm: KasViewModel, onSelesai: () -> Unit) {
     val r = remember(trx) { hitungBulan(trx) }
     var nominal by remember { mutableStateOf("500000") }
     var sumber by remember { mutableStateOf(Kategori.sumber[0]) }
-    var tujuan by remember { mutableStateOf("Bank") }
+    var tujuan by remember { mutableStateOf("Mobile Banking") }
     var catatan by remember { mutableStateOf("") }
     var tampilkanDialogReset by remember { mutableStateOf(false) }
     var tampilkanDialogHapusRiwayat by remember { mutableStateOf(false) }
@@ -79,10 +79,10 @@ fun IsiSaldoScreen(vm: KasViewModel, onSelesai: () -> Unit) {
                 PilihChip(rpSingkat(it), n == it) { nominal = it.toString() }
             }
         }
-        Label("Sumber")
+        Label("Sumber Dana")
         BarisChip { Kategori.sumber.forEach { PilihChip(it, sumber == it) { sumber = it } } }
-        Label("Masuk ke")
-        BarisChip { listOf("Tunai", "Bank", "E-wallet").forEach { PilihChip(it, tujuan == it) { tujuan = it } } }
+        Label("Masuk ke Akun / Kategori")
+        BarisChip { listOf("Tunai", "Mobile Banking", "E-Wallet").forEach { PilihChip(it, tujuan == it) { tujuan = it } } }
         Spacer(Modifier.height(10.dp))
         KolomTeks(catatan, { catatan = it }, "Catatan (opsional)")
         Spacer(Modifier.height(14.dp))
@@ -94,7 +94,7 @@ fun IsiSaldoScreen(vm: KasViewModel, onSelesai: () -> Unit) {
         }
         Spacer(Modifier.height(14.dp))
         TombolUtama("Simpan saldo", enabled = n > 0) {
-            vm.tambah(n, Tipe.MASUK, sumber, catatan.ifBlank { "$sumber ($tujuan)" })
+            vm.tambah(n, Tipe.MASUK, sumber, tujuan, catatan.ifBlank { "$sumber ($tujuan)" })
             onSelesai()
         }
         Spacer(Modifier.height(10.dp))
@@ -170,6 +170,7 @@ fun TambahScreen(vm: KasViewModel, onSelesai: () -> Unit) {
     val r = remember(trx) { hitungBulan(trx) }
     var nominal by remember { mutableStateOf("") }
     var kategori by remember { mutableStateOf(Kategori.semua.firstOrNull() ?: "Lainnya") }
+    var sumberDana by remember { mutableStateOf("Mobile Banking") }
     var catatan by remember { mutableStateOf("") }
     val n = nominal.toLongOrNull() ?: 0L
 
@@ -185,6 +186,8 @@ fun TambahScreen(vm: KasViewModel, onSelesai: () -> Unit) {
         KolomNominal(nominal) { nominal = it }
         Label("Kategori")
         BarisChip { Kategori.semua.forEach { PilihChip(it, kategori == it) { kategori = it } } }
+        Label("Ambil dari Akun")
+        BarisChip { listOf("Tunai", "Mobile Banking", "E-Wallet").forEach { PilihChip(it, sumberDana == it) { sumberDana = it } } }
         Spacer(Modifier.height(10.dp))
         KolomTeks(catatan, { catatan = it }, "Catatan (contoh: kopi susu)")
         Spacer(Modifier.height(10.dp))
@@ -196,7 +199,7 @@ fun TambahScreen(vm: KasViewModel, onSelesai: () -> Unit) {
             } else if (n > r.sisa) {
                 Toast.makeText(ctx, "Saldo tidak cukup! Sisa saldo kamu ${rp(r.sisa)}.", Toast.LENGTH_SHORT).show()
             } else {
-                vm.tambah(n, Tipe.KELUAR, kategori, catatan.ifBlank { kategori })
+                vm.tambah(n, Tipe.KELUAR, kategori, sumberDana, catatan.ifBlank { kategori })
                 onSelesai()
             }
         }

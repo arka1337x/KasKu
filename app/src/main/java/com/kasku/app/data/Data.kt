@@ -10,6 +10,7 @@ data class Transaksi(
     val jumlah: Long,
     val tipe: String,       // "MASUK" atau "KELUAR"
     val kategori: String,   // kategori pengeluaran, atau sumber dana untuk pemasukan
+    val akun: String = "Bank", // "Tunai", "Bank" (Mobile Banking), atau "E-wallet"
     val catatan: String,
     val tanggal: Long
 )
@@ -40,14 +41,14 @@ interface KasDao {
     @Query("SELECT batas FROM anggaran WHERE kategori = :k")
     suspend fun batas(k: String): Long?
 
-    @Query("SELECT COALESCE(SUM(jumlah), 0) FROM transaksi WHERE tipe = 'KELUAR' AND kategori = :k AND tanggal >= :dari")
-    suspend fun totalKeluar(k: String, dari: Long): Long
+    @Query("SELECT COALESCE(SUM(jumlah), 0) FROM transaksi WHERE tipe = 'KELUAR' AND kategori = :k AND tanggal >= :desde")
+    suspend fun totalKeluar(k: String, desde: Long): Long
 
     @Query("DELETE FROM transaksi")
     suspend fun hapusSemuaTransaksi()
 }
 
-@Database(entities = [Transaksi::class, Anggaran::class], version = 1, exportSchema = false)
+@Database(entities = [Transaksi::class, Anggaran::class], version = 2, exportSchema = false)
 abstract class KasDatabase : RoomDatabase() {
     abstract fun dao(): KasDao
 
@@ -65,6 +66,7 @@ abstract class KasDatabase : RoomDatabase() {
                 } else {
                     inst?.close()
                     Room.databaseBuilder(c.applicationContext, KasDatabase::class.java, dbName)
+                        .fallbackToDestructiveMigration()
                         .build().also {
                             inst = it
                             currentSafeEmail = safe

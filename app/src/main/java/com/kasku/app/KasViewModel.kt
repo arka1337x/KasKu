@@ -47,9 +47,9 @@ class KasViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun getDao() = KasDatabase.get(getApplication(), prefs.email).dao()
 
-    fun tambah(jumlah: Long, tipe: String, kategori: String, catatan: String) {
+    fun tambah(jumlah: Long, tipe: String, kategori: String, akun: String, catatan: String) {
         viewModelScope.launch {
-            getDao().tambah(Transaksi(jumlah = jumlah, tipe = tipe, kategori = kategori, catatan = catatan, tanggal = System.currentTimeMillis()))
+            getDao().tambah(Transaksi(jumlah = jumlah, tipe = tipe, kategori = kategori, akun = akun, catatan = catatan, tanggal = System.currentTimeMillis()))
             if (tipe == Tipe.KELUAR) cekBatas(kategori)
         }
     }
@@ -62,9 +62,9 @@ class KasViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             val dao = getDao()
             if (currentSisa > 0) {
-                dao.tambah(Transaksi(jumlah = currentSisa, tipe = Tipe.KELUAR, kategori = "Penyesuaian", catatan = "Reset saldo ke Rp 0", tanggal = System.currentTimeMillis()))
+                dao.tambah(Transaksi(jumlah = currentSisa, tipe = Tipe.KELUAR, kategori = "Penyesuaian", akun = "Bank", catatan = "Reset saldo ke Rp 0", tanggal = System.currentTimeMillis()))
             } else if (currentSisa < 0) {
-                dao.tambah(Transaksi(jumlah = -currentSisa, tipe = Tipe.MASUK, kategori = "Penyesuaian", catatan = "Reset saldo ke Rp 0", tanggal = System.currentTimeMillis()))
+                dao.tambah(Transaksi(jumlah = -currentSisa, tipe = Tipe.MASUK, kategori = "Penyesuaian", akun = "Bank", catatan = "Reset saldo ke Rp 0", tanggal = System.currentTimeMillis()))
             }
         }
     }

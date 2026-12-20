@@ -49,6 +49,26 @@ fun awalBulan(): Long {
     return c.timeInMillis
 }
 
+fun awalHari(): Long {
+    val c = Calendar.getInstance()
+    c.set(Calendar.HOUR_OF_DAY, 0)
+    c.set(Calendar.MINUTE, 0)
+    c.set(Calendar.SECOND, 0)
+    c.set(Calendar.MILLISECOND, 0)
+    return c.timeInMillis
+}
+
+fun awalMinggu(): Long {
+    val c = Calendar.getInstance()
+    c.firstDayOfWeek = Calendar.MONDAY
+    c.set(Calendar.DAY_OF_WEEK, Calendar.MONDAY)
+    c.set(Calendar.HOUR_OF_DAY, 0)
+    c.set(Calendar.MINUTE, 0)
+    c.set(Calendar.SECOND, 0)
+    c.set(Calendar.MILLISECOND, 0)
+    return c.timeInMillis
+}
+
 fun hariSampaiKiriman(tgl: Int): Int {
     val now = LocalDate.now()
     var target = now.withDayOfMonth(minOf(tgl, now.lengthOfMonth()))
@@ -88,6 +108,28 @@ fun hitungBulan(t: List<Transaksi>): Ringkasan {
     )
 }
 
+fun hitungHari(t: List<Transaksi>): Ringkasan {
+    val awal = awalHari()
+    val b = t.filter { it.tanggal >= awal }
+    val keluar = b.filter { it.tipe == Tipe.KELUAR }
+    return Ringkasan(
+        masuk = b.filter { it.tipe == Tipe.MASUK }.sumOf { it.jumlah },
+        keluar = keluar.sumOf { it.jumlah },
+        perKategori = keluar.groupBy { it.kategori }.mapValues { e -> e.value.sumOf { it.jumlah } }
+    )
+}
+
+fun hitungMinggu(t: List<Transaksi>): Ringkasan {
+    val awal = awalMinggu()
+    val b = t.filter { it.tanggal >= awal }
+    val keluar = b.filter { it.tipe == Tipe.KELUAR }
+    return Ringkasan(
+        masuk = b.filter { it.tipe == Tipe.MASUK }.sumOf { it.jumlah },
+        keluar = keluar.sumOf { it.jumlah },
+        perKategori = keluar.groupBy { it.kategori }.mapValues { e -> e.value.sumOf { it.jumlah } }
+    )
+}
+
 /** Jumlah hari berturut-turut (sampai hari ini/kemarin) yang ada catatannya. */
 fun hitungStreak(t: List<Transaksi>): Int {
     val hari = t.map { tgl(it.tanggal).toEpochDay() }.toSet()
@@ -97,3 +139,23 @@ fun hitungStreak(t: List<Transaksi>): Int {
     while (d in hari) { n++; d-- }
     return n
 }
+
+data class SaldoAkun(val tunai: Long, val bank: Long, val ewallet: Long) {
+    val total: Long get() = tunai + bank + ewallet
+}
+
+fun hitungSaldoAkun(t: List<Transaksi>): SaldoAkun {
+    var tunai = 0L
+    var bank = 0L
+    var ewallet = 0L
+    t.forEach { trx ->
+        val amt = if (trx.tipe == Tipe.MASUK) trx.jumlah else -trx.jumlah
+        when (trx.akun) {
+            "Tunai" -> tunai += amt
+            "E-Wallet", "E-wallet" -> ewallet += amt
+            else -> bank += amt
+        }
+    }
+    return SaldoAkun(tunai, bank, ewallet)
+}
+

@@ -65,6 +65,15 @@ fun ProfilScreen(vm: KasViewModel, onKeluar: () -> Unit) {
     var dialogEditTarget by remember { mutableStateOf(false) }
     var dialogEditTanggal by remember { mutableStateOf(false) }
 
+    var filterRekap by remember { mutableStateOf("Bulan Ini") }
+    val rRekap = remember(trx, filterRekap) {
+        when (filterRekap) {
+            "Hari Ini" -> hitungHari(trx)
+            "Minggu Ini" -> hitungMinggu(trx)
+            else -> hitungBulan(trx)
+        }
+    }
+
     val terkumpul = r.sisa.coerceAtLeast(0)
 
     Column(
@@ -157,6 +166,29 @@ fun ProfilScreen(vm: KasViewModel, onKeluar: () -> Unit) {
 
         Spacer(Modifier.height(14.dp))
 
+        // Rekap Keuangan Card
+        Kartu {
+            Text("Rekap Keuangan", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+            Spacer(Modifier.height(10.dp))
+            BarisChip {
+                listOf("Hari Ini", "Minggu Ini", "Bulan Ini").forEach { p ->
+                    PilihChip(p, filterRekap == p) { filterRekap = p }
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                MiniStatRekap("Masuk", rp(rRekap.masuk), Modifier.weight(1f))
+                MiniStatRekap("Keluar", rp(rRekap.keluar), Modifier.weight(1f))
+            }
+            Spacer(Modifier.height(8.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Text("Sisa ($filterRekap)", fontSize = 13.sp, color = Abu)
+                Text(rp(rRekap.sisa), fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, color = if (rRekap.sisa >= 0) Hijau else Color.Red)
+            }
+        }
+
+        Spacer(Modifier.height(14.dp))
+
         // Menu Profil
         Kartu {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -221,6 +253,14 @@ fun ProfilScreen(vm: KasViewModel, onKeluar: () -> Unit) {
             },
             onBatal = { dialogEditTanggal = false }
         )
+    }
+}
+
+@Composable
+private fun MiniStatRekap(label: String, nilai: String, modifier: Modifier) {
+    Column(modifier.clip(RoundedCornerShape(14.dp)).background(Color(0xFFF3F4EF)).padding(12.dp, 10.dp)) {
+        Text(label, color = Abu, fontSize = 12.sp)
+        Text(nilai, color = Ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
     }
 }
 
@@ -355,6 +395,7 @@ private fun BarisMenu(ikon: ImageVector, judul: String, nilai: String, onClick: 
         Spacer(Modifier.width(12.dp))
         Text(judul, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.weight(1f))
         if (nilai.isNotEmpty()) Text(nilai, fontSize = 13.sp, color = Abu)
+        Spacer(Modifier.width(4.dp))
         Icon(Icons.Outlined.ChevronRight, null, tint = Abu)
     }
 }
