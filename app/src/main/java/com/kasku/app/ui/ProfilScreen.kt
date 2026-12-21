@@ -1,5 +1,6 @@
 package com.kasku.app.ui
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -19,6 +20,7 @@ import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.PieChart
 import androidx.compose.material.icons.outlined.Savings
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.*
@@ -27,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -73,6 +76,7 @@ fun ProfilScreen(vm: KasViewModel, onKeluar: () -> Unit) {
     var dialogEditTarget by remember { mutableStateOf(false) }
     var dialogEditTanggal by remember { mutableStateOf(false) }
     var dialogRekapCatatan by remember { mutableStateOf(false) }
+    var dialogDiagramKeuangan by remember { mutableStateOf(false) }
 
     var filterRekap by remember { mutableStateOf("Bulan Ini") }
     val rRekap = remember(trx, filterRekap) {
@@ -194,6 +198,15 @@ fun ProfilScreen(vm: KasViewModel, onKeluar: () -> Unit) {
                 Text("Sisa ($filterRekap)", fontSize = 13.sp, color = Abu)
                 Text(rp(rRekap.sisa), fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, color = if (rRekap.sisa >= 0) Hijau else Color.Red)
             }
+            Spacer(Modifier.height(10.dp))
+            Row(
+                Modifier.fillMaxWidth().clickable { dialogDiagramKeuangan = true },
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text("Lihat Diagram & Grafik 📊", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Hijau)
+                Icon(Icons.Outlined.ChevronRight, null, tint = Hijau, modifier = Modifier.size(18.dp))
+            }
         }
 
         Spacer(Modifier.height(14.dp))
@@ -201,6 +214,7 @@ fun ProfilScreen(vm: KasViewModel, onKeluar: () -> Unit) {
         // Menu Profil
         Kartu {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                BarisMenu(Icons.Outlined.PieChart, "Diagram Keuangan", "Grafik Pemasukan vs Keluar") { dialogDiagramKeuangan = true }
                 BarisMenu(Icons.AutoMirrored.Outlined.ReceiptLong, "Rekap Catatan Transaksi", "${trx.size} catatan") { dialogRekapCatatan = true }
                 BarisMenu(Icons.Outlined.Person, "Edit Profil", "Nama & Bio") { dialogEditProfil = true }
                 BarisMenu(Icons.Outlined.Savings, "Target Tabungan", targetNama) { dialogEditTarget = true }
@@ -221,6 +235,14 @@ fun ProfilScreen(vm: KasViewModel, onKeluar: () -> Unit) {
         }
 
         Spacer(Modifier.height(110.dp))
+    }
+
+    // Dialog Diagram Keuangan
+    if (dialogDiagramKeuangan) {
+        DialogDiagramKeuangan(
+            trxList = trx,
+            onTutup = { dialogDiagramKeuangan = false }
+        )
     }
 
     // Dialog Rekap Catatan Transaksi
@@ -281,6 +303,200 @@ fun ProfilScreen(vm: KasViewModel, onKeluar: () -> Unit) {
             onBatal = { dialogEditTanggal = false }
         )
     }
+}
+
+@Composable
+private fun DialogDiagramKeuangan(
+    trxList: List<Transaksi>,
+    onTutup: () -> Unit
+) {
+    var filterPeriode by remember { mutableStateOf("Bulan Ini") }
+
+    val ringkasan = remember(trxList, filterPeriode) {
+        when (filterPeriode) {
+            "Hari Ini" -> hitungHari(trxList)
+            "Minggu Ini" -> hitungMinggu(trxList)
+            "Semua" -> {
+                val normal = trxList.filter { it.kategori != "Penyesuaian" && it.kategori != "Transfer" }
+                val keluar = normal.filter { it.tipe == Tipe.KELUAR }
+                Ringkasan(
+                    masuk = normal.filter { it.tipe == Tipe.MASUK }.sumOf { it.jumlah },
+                    keluar = keluar.sumOf { it.jumlah },
+                    perKategori = keluar.groupBy { it.kategori }.mapValues { e -> e.value.sumOf { it.jumlah } }
+                )
+            }
+            else -> hitungBulan(trxList)
+        }
+    }
+
+    val totalKeluar = ringkasan.keluar
+    val totalMasuk = ringkasan.masuk
+
+    fun warnaKategori(k: String): Color = when (k) {
+        "Makan" -> Hijau
+        "Jajan & kopi" -> Amber
+        "Transport" -> Biru
+        "Lainnya" -> Color(0xFF8B5CF6)
+        "Transfer" -> Color(0xFFEC4899)
+        else -> Color(0xFF6B7280)
+    }
+
+    val kategoriBreakdown = remember(ringkasan) {
+        ringkasan.perKategori.entries
+            .filter { it.value > 0 }
+            .sortedByDescending { it.value }
+    }
+
+    AlertDialog(
+        onDismissRequest = onTutup,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 16.dp),
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+        title = {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Column {
+                    Text("Diagram Keuangan", fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
+                    Text("Visualisasi pengeluaran & grafik", fontSize = 12.sp, color = Abu)
+                }
+                IconButton(onClick = onTutup) {
+                    Icon(Icons.Outlined.Close, "Tutup")
+                }
+            }
+        },
+        text = {
+            Column(
+                Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                // Filter Periode
+                BarisChip {
+                    listOf("Hari Ini", "Minggu Ini", "Bulan Ini", "Semua").forEach { p ->
+                        PilihChip(p, filterPeriode == p) { filterPeriode = p }
+                    }
+                }
+
+                // Donut Chart Container
+                Kartu {
+                    Column(
+                        Modifier.fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text("Proporsi Pengeluaran", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        Spacer(Modifier.height(16.dp))
+
+                        Box(contentAlignment = Alignment.Center, modifier = Modifier.size(170.dp)) {
+                            Canvas(modifier = Modifier.size(160.dp)) {
+                                var startAngle = -90f
+                                val total = totalKeluar.toFloat()
+                                if (total > 0f) {
+                                    kategoriBreakdown.forEach { (cat, amount) ->
+                                        val sweepAngle = (amount.toFloat() / total) * 360f
+                                        drawArc(
+                                            color = warnaKategori(cat),
+                                            startAngle = startAngle,
+                                            sweepAngle = sweepAngle,
+                                            useCenter = false,
+                                            style = Stroke(width = 32f)
+                                        )
+                                        startAngle += sweepAngle
+                                    }
+                                } else {
+                                    drawArc(
+                                        color = Color(0xFFE9ECE7),
+                                        startAngle = 0f,
+                                        sweepAngle = 360f,
+                                        useCenter = false,
+                                        style = Stroke(width = 32f)
+                                    )
+                                }
+                            }
+
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text("Pengeluaran", fontSize = 11.sp, color = Abu)
+                                Text(
+                                    rpSingkat(totalKeluar),
+                                    fontSize = 18.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = Ink
+                                )
+                            }
+                        }
+
+                        Spacer(Modifier.height(16.dp))
+                    }
+                }
+
+                // Rincian Kategori Chart
+                Kartu {
+                    Text("Detail Pengeluaran per Kategori", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    Spacer(Modifier.height(12.dp))
+
+                    if (kategoriBreakdown.isEmpty()) {
+                        Text("Belum ada pengeluaran pada periode ini.", fontSize = 12.sp, color = Abu)
+                    } else {
+                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            kategoriBreakdown.forEach { (cat, amount) ->
+                                val persen = if (totalKeluar > 0) (amount.toFloat() / totalKeluar) else 0f
+                                val persenTeks = (persen * 100).toInt()
+                                Column {
+                                    Row(
+                                        Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Box(
+                                                Modifier.size(10.dp).clip(CircleShape).background(warnaKategori(cat))
+                                            )
+                                            Spacer(Modifier.width(8.dp))
+                                            Text(cat, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                        }
+                                        Text("${rp(amount)} ($persenTeks%)", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                                    }
+                                    Spacer(Modifier.height(6.dp))
+                                    Progres(persen, warnaKategori(cat))
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Comparison Bar Chart (Masuk vs Keluar)
+                Kartu {
+                    Text("Perbandingan Masuk vs Keluar", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    Spacer(Modifier.height(12.dp))
+
+                    val maxVal = maxOf(totalMasuk, totalKeluar).coerceAtLeast(1L).toFloat()
+                    val ratioMasuk = totalMasuk.toFloat() / maxVal
+                    val ratioKeluar = totalKeluar.toFloat() / maxVal
+
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Column {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                Text("Pemasukan", fontSize = 12.sp, color = Hijau, fontWeight = FontWeight.Bold)
+                                Text(rp(totalMasuk), fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
+                            }
+                            Spacer(Modifier.height(4.dp))
+                            Progres(ratioMasuk, Hijau)
+                        }
+
+                        Column {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                Text("Pengeluaran", fontSize = 12.sp, color = Amber, fontWeight = FontWeight.Bold)
+                                Text(rp(totalKeluar), fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
+                            }
+                            Spacer(Modifier.height(4.dp))
+                            Progres(ratioKeluar, Amber)
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onTutup) {
+                Text("Tutup", fontWeight = FontWeight.Bold)
+            }
+        }
+    )
 }
 
 @Composable

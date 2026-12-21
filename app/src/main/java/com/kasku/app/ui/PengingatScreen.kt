@@ -107,7 +107,7 @@ fun PengingatScreen(vm: KasViewModel) {
         OutlinedButton(
             onClick = { Notif.kirim(ctx, 99, "Pop-up Pengingat KasKu", "Notifikasi pop-up atas berhasil muncul dengan lancar!") },
             modifier = Modifier.fillMaxWidth().height(56.dp), shape = RoundedCornerShape(18.dp)
-        ) { Text("Kirim notifikasi tes pop-up", fontWeight = FontWeight.ExtraBold) }
+        ) { Text("Kirim notifikasi pop-up", fontWeight = FontWeight.ExtraBold) }
         Spacer(Modifier.height(110.dp))
     }
 
