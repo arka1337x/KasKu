@@ -28,10 +28,20 @@ fun LoginScreen(vm: KasViewModel, onMasuk: () -> Unit, onKeDaftar: () -> Unit) {
     var pass by remember { mutableStateOf("") }
     val segera = { Toast.makeText(ctx, "Fitur login Google segera hadir (menunggu server)", Toast.LENGTH_SHORT).show() }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+    Column(
+        Modifier
+            .fillMaxSize()
+            .statusBarsPadding()
+            .imePadding()
+            .navigationBarsPadding()
+            .verticalScroll(rememberScrollState())
+    ) {
         Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(bottomStart = 36.dp, bottomEnd = 36.dp))
-                .background(Ink).statusBarsPadding().padding(28.dp, 40.dp, 28.dp, 36.dp)
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(bottomStart = 36.dp, bottomEnd = 36.dp))
+                .background(Ink)
+                .padding(28.dp, 40.dp, 28.dp, 36.dp)
         ) {
             Box(
                 Modifier.size(48.dp).clip(RoundedCornerShape(14.dp)).background(Lime),
@@ -83,6 +93,7 @@ fun LoginScreen(vm: KasViewModel, onMasuk: () -> Unit, onKeDaftar: () -> Unit) {
                     modifier = Modifier.clickable(onClick = onKeDaftar)
                 )
             }
+            Spacer(Modifier.height(24.dp))
         }
     }
 }

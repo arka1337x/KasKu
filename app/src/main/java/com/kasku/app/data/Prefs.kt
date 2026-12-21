@@ -34,6 +34,10 @@ class Prefs(context: Context) {
         get() = sp.getInt("tgl_kiriman", 1)
         set(v) { sp.edit().putInt("tgl_kiriman", v).apply() }
 
+    var tipeKiriman: String
+        get() = sp.getString("tipe_kiriman", "bulanan") ?: "bulanan"
+        set(v) { sp.edit().putString("tipe_kiriman", v).apply() }
+
     var modeHemat: Boolean
         get() = sp.getBoolean("mode_hemat", false)
         set(v) { sp.edit().putBoolean("mode_hemat", v).apply() }

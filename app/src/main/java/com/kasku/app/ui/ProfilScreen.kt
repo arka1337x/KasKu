@@ -4,6 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -11,11 +13,14 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Logout
+import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.ChevronRight
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Savings
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -28,8 +33,10 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kasku.app.*
+import com.kasku.app.data.Transaksi
 
 private fun getAvatarBgColor(warna: String): Color = when (warna) {
     "Hijau" -> Hijau
@@ -65,6 +72,7 @@ fun ProfilScreen(vm: KasViewModel, onKeluar: () -> Unit) {
     var dialogEditProfil by remember { mutableStateOf(false) }
     var dialogEditTarget by remember { mutableStateOf(false) }
     var dialogEditTanggal by remember { mutableStateOf(false) }
+    var dialogRekapCatatan by remember { mutableStateOf(false) }
 
     var filterRekap by remember { mutableStateOf("Bulan Ini") }
     val rRekap = remember(trx, filterRekap) {
@@ -144,7 +152,7 @@ fun ProfilScreen(vm: KasViewModel, onKeluar: () -> Unit) {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Stat("${hitungStreak(trx)} hari", "Streak catat", Modifier.weight(1f))
             Stat(rpSingkat(terkumpul), "Sisa bulan ini", Modifier.weight(1f))
-            Stat("${trx.size}", "Transaksi", Modifier.weight(1f))
+            Stat("${trx.size}", "Transaksi", Modifier.weight(1f).clickable { dialogRekapCatatan = true })
         }
 
         Spacer(Modifier.height(14.dp))
@@ -193,6 +201,7 @@ fun ProfilScreen(vm: KasViewModel, onKeluar: () -> Unit) {
         // Menu Profil
         Kartu {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                BarisMenu(Icons.AutoMirrored.Outlined.ReceiptLong, "Rekap Catatan Transaksi", "${trx.size} catatan") { dialogRekapCatatan = true }
                 BarisMenu(Icons.Outlined.Person, "Edit Profil", "Nama & Bio") { dialogEditProfil = true }
                 BarisMenu(Icons.Outlined.Savings, "Target Tabungan", targetNama) { dialogEditTarget = true }
                 val hariNama = listOf("", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu")
@@ -212,6 +221,14 @@ fun ProfilScreen(vm: KasViewModel, onKeluar: () -> Unit) {
         }
 
         Spacer(Modifier.height(110.dp))
+    }
+
+    // Dialog Rekap Catatan Transaksi
+    if (dialogRekapCatatan) {
+        DialogRekapCatatan(
+            trxList = trx,
+            onTutup = { dialogRekapCatatan = false }
+        )
     }
 
     // Dialog Edit Profil (Nama, Bio, & Warna Avatar)
@@ -264,6 +281,116 @@ fun ProfilScreen(vm: KasViewModel, onKeluar: () -> Unit) {
             onBatal = { dialogEditTanggal = false }
         )
     }
+}
+
+@Composable
+private fun DialogRekapCatatan(
+    trxList: List<Transaksi>,
+    onTutup: () -> Unit
+) {
+    var query by remember { mutableStateOf("") }
+    var filterTipe by remember { mutableStateOf("Semua") }
+
+    val hasilFilter = remember(trxList, query, filterTipe) {
+        trxList.filter { t ->
+            val matchTipe = when (filterTipe) {
+                "Pemasukan" -> t.tipe == Tipe.MASUK
+                "Pengeluaran" -> t.tipe == Tipe.KELUAR
+                else -> true
+            }
+            val q = query.trim().lowercase()
+            val matchQuery = q.isEmpty() ||
+                    t.catatan.lowercase().contains(q) ||
+                    t.kategori.lowercase().contains(q) ||
+                    t.akun.lowercase().contains(q) ||
+                    t.jumlah.toString().contains(q)
+            matchTipe && matchQuery
+        }
+    }
+
+    val totalMasuk = remember(hasilFilter) { hasilFilter.filter { it.tipe == Tipe.MASUK }.sumOf { it.jumlah } }
+    val totalKeluar = remember(hasilFilter) { hasilFilter.filter { it.tipe == Tipe.KELUAR }.sumOf { it.jumlah } }
+
+    AlertDialog(
+        onDismissRequest = onTutup,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 16.dp),
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+        title = {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Column {
+                    Text("Rekap Catatan Transaksi", fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
+                    Text("Total ${trxList.size} catatan tersimpan", fontSize = 12.sp, color = Abu)
+                }
+                IconButton(onClick = onTutup) {
+                    Icon(Icons.Outlined.Close, "Tutup")
+                }
+            }
+        },
+        text = {
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    placeholder = { Text("Cari catatan, kategori, akun...") },
+                    leadingIcon = { Icon(Icons.Outlined.Search, null, tint = Abu) },
+                    trailingIcon = if (query.isNotEmpty()) {
+                        { IconButton(onClick = { query = "" }) { Icon(Icons.Outlined.Close, "Hapus") } }
+                    } else null,
+                    singleLine = true,
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                BarisChip {
+                    listOf("Semua", "Pengeluaran", "Pemasukan").forEach { t ->
+                        PilihChip(t, filterTipe == t) { filterTipe = t }
+                    }
+                }
+
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = HijauMuda,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text("Masuk: ${rp(totalMasuk)}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Hijau)
+                        Text("Keluar: ${rp(totalKeluar)}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Ink)
+                    }
+                }
+
+                Spacer(Modifier.height(4.dp))
+
+                if (hasilFilter.isEmpty()) {
+                    Box(
+                        Modifier.fillMaxWidth().height(160.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            if (query.isNotEmpty()) "Tidak ada catatan yang cocok." else "Belum ada riwayat catatan.",
+                            color = Abu, fontSize = 13.sp
+                        )
+                    }
+                } else {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxWidth().heightIn(max = 340.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        items(hasilFilter, key = { it.id }) { t ->
+                            BarisTransaksi(t)
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onTutup) {
+                Text("Tutup", fontWeight = FontWeight.Bold)
+            }
+        }
+    )
 }
 
 @Composable

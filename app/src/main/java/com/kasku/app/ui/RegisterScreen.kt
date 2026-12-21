@@ -28,10 +28,20 @@ fun RegisterScreen(vm: KasViewModel, onDaftarSukses: () -> Unit, onKeLogin: () -
     var pass by remember { mutableStateOf("") }
     var konfirmasiPass by remember { mutableStateOf("") }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+    Column(
+        Modifier
+            .fillMaxSize()
+            .statusBarsPadding()
+            .imePadding()
+            .navigationBarsPadding()
+            .verticalScroll(rememberScrollState())
+    ) {
         Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(bottomStart = 36.dp, bottomEnd = 36.dp))
-                .background(Ink).statusBarsPadding().padding(28.dp, 40.dp, 28.dp, 36.dp)
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(bottomStart = 36.dp, bottomEnd = 36.dp))
+                .background(Ink)
+                .padding(28.dp, 40.dp, 28.dp, 36.dp)
         ) {
             Box(
                 Modifier.size(48.dp).clip(RoundedCornerShape(14.dp)).background(Lime),
@@ -83,6 +93,7 @@ fun RegisterScreen(vm: KasViewModel, onDaftarSukses: () -> Unit, onKeLogin: () -
                     modifier = Modifier.clickable(onClick = onKeLogin)
                 )
             }
+            Spacer(Modifier.height(24.dp))
         }
     }
 }

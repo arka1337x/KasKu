@@ -28,7 +28,7 @@ fun AnggaranScreen(vm: KasViewModel) {
     var edit by remember { mutableStateOf<Anggaran?>(null) }
 
     val totalBatas = ang.sumOf { it.batas }
-    val totalBatasTampil = if (r.masuk > 0) maxOf(totalBatas, r.masuk) else totalBatas
+    val totalBatasTampil = if (r.masuk > 0) r.masuk else totalBatas
     val terpakai = r.perKategori.values.sum()
     val hari = hariSampaiKiriman(vm.prefs).coerceAtLeast(1)
     val batasHarian = r.sisa.coerceAtLeast(0) / hari
