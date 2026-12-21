@@ -20,7 +20,6 @@ import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.PieChart
 import androidx.compose.material.icons.outlined.Savings
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.*
@@ -214,7 +213,6 @@ fun ProfilScreen(vm: KasViewModel, onKeluar: () -> Unit) {
         // Menu Profil
         Kartu {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                BarisMenu(Icons.Outlined.PieChart, "Diagram Keuangan", "Grafik Pemasukan vs Keluar") { dialogDiagramKeuangan = true }
                 BarisMenu(Icons.AutoMirrored.Outlined.ReceiptLong, "Rekap Catatan Transaksi", "${trx.size} catatan") { dialogRekapCatatan = true }
                 BarisMenu(Icons.Outlined.Person, "Edit Profil", "Nama & Bio") { dialogEditProfil = true }
                 BarisMenu(Icons.Outlined.Savings, "Target Tabungan", targetNama) { dialogEditTarget = true }
