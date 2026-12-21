@@ -28,6 +28,7 @@ fun AnggaranScreen(vm: KasViewModel) {
     var edit by remember { mutableStateOf<Anggaran?>(null) }
 
     val totalBatas = ang.sumOf { it.batas }
+    val totalBatasTampil = if (r.masuk > 0) maxOf(totalBatas, r.masuk) else totalBatas
     val terpakai = r.perKategori.values.sum()
     val hari = hariSampaiKiriman(vm.prefs).coerceAtLeast(1)
     val batasHarian = r.sisa.coerceAtLeast(0) / hari
@@ -38,10 +39,10 @@ fun AnggaranScreen(vm: KasViewModel) {
         Judul("Anggaran", "Ketuk kategori untuk ubah batasnya")
         Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp), color = Lime) {
             Column(Modifier.padding(20.dp)) {
-                Text("Terpakai dari ${rp(totalBatas)}", fontSize = 13.sp)
+                Text("Terpakai dari ${rp(totalBatasTampil)}", fontSize = 13.sp)
                 Text(rp(terpakai), fontSize = 32.sp, fontWeight = FontWeight.ExtraBold)
                 Spacer(Modifier.height(8.dp))
-                Progres(if (totalBatas > 0) terpakai.toFloat() / totalBatas else 0f, Ink, Color(0xFFA9D24C))
+                Progres(if (totalBatasTampil > 0) terpakai.toFloat() / totalBatasTampil else 0f, Ink, Color(0xFFA9D24C))
             }
         }
         Spacer(Modifier.height(14.dp))
