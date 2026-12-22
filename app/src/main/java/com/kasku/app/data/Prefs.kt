@@ -67,4 +67,7 @@ class Prefs(context: Context) {
     fun setReminderDays(key: String, days: Set<Int>) {
         sp.edit().putString("r_days_$key", days.joinToString(",")).apply()
     }
+
+    fun reminderDayOfMonth(key: String, defaultDay: Int): Int = sp.getInt("r_dom_$key", defaultDay)
+    fun setReminderDayOfMonth(key: String, day: Int) { sp.edit().putInt("r_dom_$key", day).apply() }
 }

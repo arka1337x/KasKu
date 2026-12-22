@@ -72,9 +72,19 @@ fun PengingatScreen(vm: KasViewModel) {
                     val h = vm.prefs.reminderHour(it.key, when(it.key) { "harian" -> 20; else -> 9 })
                     val m = vm.prefs.reminderMinute(it.key, 0)
                     val timeStr = String.format("%02d:%02d", h, m)
-                    val days = vm.prefs.reminderDays(it.key, setOf(1,2,3,4,5,6,7))
-                    val hariStr = if (days.size == 7) "Setiap hari" else "${days.size} hari/minggu"
-                    val subText = if (it.key == "batas") it.defaultSub else "$hariStr · Pukul $timeStr"
+                    val subText = when (it.key) {
+                        "batas" -> it.defaultSub
+                        "kos", "patungan" -> {
+                            val defaultDom = if (it.key == "kos") 5 else 10
+                            val dom = vm.prefs.reminderDayOfMonth(it.key, defaultDom)
+                            "Tiap tanggal $dom · Pukul $timeStr"
+                        }
+                        else -> {
+                            val days = vm.prefs.reminderDays(it.key, setOf(1,2,3,4,5,6,7))
+                            val hariStr = if (days.size == 7) "Setiap hari" else "${days.size} hari/minggu"
+                            "$hariStr · Pukul $timeStr"
+                        }
+                    }
 
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -115,10 +125,11 @@ fun PengingatScreen(vm: KasViewModel) {
         DialogAturPengingat(
             item = item,
             vm = vm,
-            onSimpan = { jam, menit, days ->
+            onSimpan = { jam, menit, days, dom ->
                 vm.prefs.setReminderHour(item.key, jam)
                 vm.prefs.setReminderMinute(item.key, menit)
                 vm.prefs.setReminderDays(item.key, days)
+                vm.prefs.setReminderDayOfMonth(item.key, dom)
                 if (aktif[item.key] == true) {
                     Pengingat.aktifkan(ctx, item.key)
                 }
@@ -133,13 +144,18 @@ fun PengingatScreen(vm: KasViewModel) {
 private fun DialogAturPengingat(
     item: ItemPengingat,
     vm: KasViewModel,
-    onSimpan: (Int, Int, Set<Int>) -> Unit,
+    onSimpan: (Int, Int, Set<Int>, Int) -> Unit,
     onBatal: () -> Unit
 ) {
     val prefs = vm.prefs
     val defaultHour = when(item.key) { "harian" -> 20; else -> 9 }
+    val defaultDom = when(item.key) { "kos" -> 5; "patungan" -> 10; else -> 1 }
+
     var jam by remember { mutableStateOf(prefs.reminderHour(item.key, defaultHour).toString()) }
     var menit by remember { mutableStateOf(prefs.reminderMinute(item.key, 0).toString().padStart(2, '0')) }
+    var tglBulan by remember { mutableStateOf(prefs.reminderDayOfMonth(item.key, defaultDom).toString()) }
+
+    val isBulanan = item.key == "kos" || item.key == "patungan"
 
     val hariList = listOf(
         2 to "Senin", 3 to "Selasa", 4 to "Rabu", 5 to "Kamis", 6 to "Jumat", 7 to "Sabtu", 1 to "Minggu"
@@ -150,10 +166,21 @@ private fun DialogAturPengingat(
 
     AlertDialog(
         onDismissRequest = onBatal,
-        title = { Text("Atur Waktu & Hari", fontWeight = FontWeight.Bold) },
+        title = { Text(if (isBulanan) "Atur Tanggal & Waktu" else "Atur Waktu & Hari", fontWeight = FontWeight.Bold) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Text("Pengingat: ${item.judul}", fontSize = 14.sp, color = Abu)
+
+                if (isBulanan) {
+                    OutlinedTextField(
+                        value = tglBulan,
+                        onValueChange = { tglBulan = it.filter(Char::isDigit) },
+                        label = { Text("Tanggal Jatuh Tempo Tiap Bulan (1-31)") },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true
+                    )
+                }
+
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     OutlinedTextField(
                         value = jam,
@@ -171,25 +198,28 @@ private fun DialogAturPengingat(
                         singleLine = true
                     )
                 }
-                Text("Pilih Hari Aktif:", fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    hariList.chunked(2).forEach { rowDays ->
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            rowDays.forEach { (day, dayName) ->
-                                val checked = day in selectedDays
-                                FilterChip(
-                                    selected = checked,
-                                    onClick = {
-                                        val newSet = selectedDays.toMutableSet()
-                                        if (checked) newSet.remove(day) else newSet.add(day)
-                                        selectedDays = newSet.toSet()
-                                    },
-                                    label = { Text(dayName) },
-                                    modifier = Modifier.weight(1f)
-                                )
-                            }
-                            if (rowDays.size == 1) {
-                                Spacer(Modifier.weight(1f))
+
+                if (!isBulanan) {
+                    Text("Pilih Hari Aktif:", fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        hariList.chunked(2).forEach { rowDays ->
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                rowDays.forEach { (day, dayName) ->
+                                    val checked = day in selectedDays
+                                    FilterChip(
+                                        selected = checked,
+                                        onClick = {
+                                            val newSet = selectedDays.toMutableSet()
+                                            if (checked) newSet.remove(day) else newSet.add(day)
+                                            selectedDays = newSet.toSet()
+                                        },
+                                        label = { Text(dayName) },
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                }
+                                if (rowDays.size == 1) {
+                                    Spacer(Modifier.weight(1f))
+                                }
                             }
                         }
                     }
@@ -200,7 +230,8 @@ private fun DialogAturPengingat(
             TextButton(onClick = {
                 val h = jam.toIntOrNull()?.coerceIn(0, 23) ?: defaultHour
                 val m = menit.toIntOrNull()?.coerceIn(0, 59) ?: 0
-                onSimpan(h, m, selectedDays)
+                val dom = tglBulan.toIntOrNull()?.coerceIn(1, 31) ?: defaultDom
+                onSimpan(h, m, selectedDays, dom)
             }) {
                 Text("Simpan", fontWeight = FontWeight.Bold)
             }

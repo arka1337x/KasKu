@@ -61,22 +61,40 @@ class ReminderWorker(c: Context, p: WorkerParameters) : Worker(c, p) {
         val jenis = inputData.getString("jenis") ?: return Result.success()
         val ctx = applicationContext
         val prefs = Prefs(ctx)
-        if (!prefs.reminder(jenis, jenis == "batas")) return Result.success()
+        if (!prefs.reminder(jenis, jenis == "harian" || jenis == "batas")) return Result.success()
 
         val cal = Calendar.getInstance()
         val dayOfWeek = cal.get(Calendar.DAY_OF_WEEK)
-        val days = prefs.reminderDays(jenis, setOf(1, 2, 3, 4, 5, 6, 7))
-        if (days.isNotEmpty() && dayOfWeek !in days) {
-            return Result.success()
+        val dayOfMonth = cal.get(Calendar.DAY_OF_MONTH)
+
+        if (jenis == "harian" || jenis == "mingguan") {
+            val days = prefs.reminderDays(jenis, setOf(1, 2, 3, 4, 5, 6, 7))
+            if (days.isNotEmpty() && dayOfWeek !in days) {
+                return Result.success()
+            }
         }
 
-        val tgl = cal.get(Calendar.DAY_OF_MONTH)
         when (jenis) {
             "harian" -> Notif.kirim(ctx, 1, "Sudah catat pengeluaran hari ini?", "Luangkan semenit biar keuanganmu tetap rapi.")
-            "kos" -> if (tgl == 2 || tgl == 4)
-                Notif.kirim(ctx, 2, "Bayar kos tanggal 5", "Sisihkan uang kos dari sekarang ya.")
-            "patungan" -> if (tgl == 10)
-                Notif.kirim(ctx, 3, "Patungan wifi & listrik", "Hari ini jadwal patungan, jangan lupa transfer.")
+            "kos" -> {
+                val tglKos = prefs.reminderDayOfMonth("kos", 5)
+                val hMinus1 = if (tglKos == 1) 30 else tglKos - 1
+                val hMinus3 = if (tglKos <= 3) 28 else tglKos - 3
+                if (dayOfMonth == tglKos) {
+                    Notif.kirim(ctx, 2, "Hari ini jadwal bayar kos!", "Jadwal bayar kos tanggal $tglKos hari ini, jangan sampai lupa ya.")
+                } else if (dayOfMonth == hMinus1 || dayOfMonth == hMinus3) {
+                    Notif.kirim(ctx, 2, "Pengingat bayar kos", "Sebentar lagi tanggal $tglKos nih, persiapkan uang kos ya.")
+                }
+            }
+            "patungan" -> {
+                val tglPat = prefs.reminderDayOfMonth("patungan", 10)
+                val hMinus1 = if (tglPat == 1) 30 else tglPat - 1
+                if (dayOfMonth == tglPat) {
+                    Notif.kirim(ctx, 3, "Hari ini jadwal patungan!", "Patungan wifi & listrik tanggal $tglPat hari ini, jangan lupa transfer.")
+                } else if (dayOfMonth == hMinus1) {
+                    Notif.kirim(ctx, 3, "Besok jadwal patungan", "Persiapkan dana patungan wifi & listrik untuk besok tanggal $tglPat.")
+                }
+            }
             "mingguan" -> if (dayOfWeek == Calendar.SUNDAY)
                 Notif.kirim(ctx, 4, "Ringkasan mingguan", "Cek pengeluaranmu minggu ini di KasKu.")
         }
