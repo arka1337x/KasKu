@@ -20,11 +20,71 @@ import androidx.compose.ui.unit.sp
 import com.kasku.app.KasViewModel
 import com.kasku.app.notif.Notif
 import com.kasku.app.notif.Pengingat
+import java.util.Calendar
+import kotlinx.coroutines.delay
 
 private data class ItemPengingat(
     val key: String, val judul: String, val defaultSub: String,
     val ikon: ImageVector, val bg: Color, val fg: Color
 )
+
+private fun hitungSisaWaktu(nowCal: Calendar, vm: KasViewModel, key: String): Pair<Long, String>? {
+    if (!vm.prefs.reminder(key, key == "harian" || key == "batas") || key == "batas") return null
+
+    val now = nowCal.timeInMillis
+    val defaultHour = if (key == "harian") 20 else 9
+    val jam = vm.prefs.reminderHour(key, defaultHour)
+    val menit = vm.prefs.reminderMinute(key, 0)
+
+    val target = (nowCal.clone() as Calendar).apply {
+        set(Calendar.HOUR_OF_DAY, jam)
+        set(Calendar.MINUTE, menit)
+        set(Calendar.SECOND, 0)
+        set(Calendar.MILLISECOND, 0)
+    }
+
+    if (key == "harian") {
+        if (target.timeInMillis <= now) {
+            target.add(Calendar.DAY_OF_YEAR, 1)
+        }
+        val days = vm.prefs.reminderDays(key, setOf(1, 2, 3, 4, 5, 6, 7))
+        var count = 0
+        while (days.isNotEmpty() && target.get(Calendar.DAY_OF_WEEK) !in days && count < 8) {
+            target.add(Calendar.DAY_OF_YEAR, 1)
+            count++
+        }
+    } else if (key == "kos" || key == "patungan") {
+        val dom = vm.prefs.reminderDayOfMonth(key, if (key == "kos") 5 else 10)
+        target.set(Calendar.DAY_OF_MONTH, dom.coerceIn(1, 28))
+        if (target.timeInMillis <= now) {
+            target.add(Calendar.MONTH, 1)
+        }
+    } else if (key == "mingguan") {
+        if (target.timeInMillis <= now) {
+            target.add(Calendar.DAY_OF_YEAR, 1)
+        }
+        while (target.get(Calendar.DAY_OF_WEEK) != Calendar.SUNDAY) {
+            target.add(Calendar.DAY_OF_YEAR, 1)
+        }
+    }
+
+    val diff = target.timeInMillis - now
+    if (diff <= 0) return Pair(0L, "Sebentar lagi...")
+
+    val totalSec = diff / 1000
+    val d = totalSec / (24 * 3600)
+    val h = (totalSec % (24 * 3600)) / 3600
+    val m = (totalSec % 3600) / 60
+    val s = totalSec % 60
+
+    val text = when {
+        d > 0 -> "${d} hari ${h} jam ${m} mnt ${s} dtk"
+        h > 0 -> "${h} jam ${m} mnt ${s} dtk"
+        m > 0 -> "${m} mnt ${s} dtk"
+        else -> "${s} detik"
+    }
+    return Pair(diff, text)
+}
 
 @Composable
 fun PengingatScreen(vm: KasViewModel) {
@@ -42,6 +102,27 @@ fun PengingatScreen(vm: KasViewModel) {
         mutableStateMapOf<String, Boolean>().apply { items.forEach { put(it.key, vm.prefs.reminder(it.key, it.key == "harian" || it.key == "batas")) } }
     }
 
+    var nowMillis by remember { mutableStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(1000L)
+            nowMillis = System.currentTimeMillis()
+        }
+    }
+    val nowCal = remember(nowMillis) {
+        Calendar.getInstance().apply { timeInMillis = nowMillis }
+    }
+
+    val listSisa = items.mapNotNull { item ->
+        val isAktif = aktif[item.key] == true
+        if (isAktif) {
+            val sisa = hitungSisaWaktu(nowCal, vm, item.key)
+            if (sisa != null) item to sisa else null
+        } else null
+    }.sortedBy { it.second.first }
+
+    val terdekat = listSisa.firstOrNull()
+
     var itemDipilih by remember { mutableStateOf<ItemPengingat?>(null) }
 
     Column(
@@ -50,18 +131,19 @@ fun PengingatScreen(vm: KasViewModel) {
         Judul("Pengingat", "Biar nggak lupa dan nggak boros")
         Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp), color = Ink) {
             Column(Modifier.padding(20.dp)) {
-                Text("Status Pengingat", color = Color(0xFFB9C6BF), fontSize = 13.sp)
+                Text("Hitung Mundur Notifikasi", color = Color(0xFFB9C6BF), fontSize = 13.sp)
                 Spacer(Modifier.height(6.dp))
-                val harianAktif = aktif["harian"] == true
-                val h = vm.prefs.reminderHour("harian", 20)
-                val m = vm.prefs.reminderMinute("harian", 0)
-                val timeStr = String.format("%02d:%02d", h, m)
-                if (harianAktif) {
-                    Text("Catat pengeluaran harian", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-                    Text("Aktif pukul $timeStr", color = Lime, fontSize = 13.sp)
+                if (terdekat != null) {
+                    val (item, sisa) = terdekat
+                    Text("Pengingat: ${item.judul}", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                    Spacer(Modifier.height(4.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("⏱️ Bunyi dalam ", color = Color(0xFFB9C6BF), fontSize = 13.sp)
+                        Text(sisa.second, color = Lime, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+                    }
                 } else {
-                    Text("Pengingat harian nonaktif", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-                    Text("Ketuk untuk atur & aktifkan", color = Lime, fontSize = 13.sp)
+                    Text("Pengingat nonaktif", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("Aktifkan saklar pengingat di bawah", color = Lime, fontSize = 13.sp)
                 }
             }
         }
@@ -86,6 +168,8 @@ fun PengingatScreen(vm: KasViewModel) {
                         }
                     }
 
+                    val sisaItem = listSisa.find { s -> s.first.key == it.key }?.second
+
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier.fillMaxWidth().clickable {
@@ -97,6 +181,9 @@ fun PengingatScreen(vm: KasViewModel) {
                         Column(Modifier.weight(1f)) {
                             Text(it.judul, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                             Text(subText, fontSize = 12.sp, color = Abu)
+                            if (sisaItem != null && aktif[it.key] == true) {
+                                Text("⏱️ Bunyi dlm ${sisaItem.second}", fontSize = 11.sp, color = Hijau, fontWeight = FontWeight.Bold)
+                            }
                         }
                         Switch(
                             checked = aktif[it.key] == true,
