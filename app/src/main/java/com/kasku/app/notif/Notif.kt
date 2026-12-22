@@ -85,6 +85,16 @@ class ReminderWorker(c: Context, p: WorkerParameters) : Worker(c, p) {
 }
 
 object Pengingat {
+    fun inisialisasiSemua(c: Context) {
+        val prefs = Prefs(c)
+        listOf("harian", "kos", "patungan", "mingguan").forEach { jenis ->
+            val def = (jenis == "harian")
+            if (prefs.reminder(jenis, def)) {
+                aktifkan(c, jenis)
+            }
+        }
+    }
+
     fun aktifkan(c: Context, jenis: String) {
         val prefs = Prefs(c)
         val defaultHour = when (jenis) { "harian" -> 20; else -> 9 }

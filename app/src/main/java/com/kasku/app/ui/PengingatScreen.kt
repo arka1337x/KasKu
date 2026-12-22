@@ -39,7 +39,7 @@ fun PengingatScreen(vm: KasViewModel) {
         )
     }
     val aktif = remember {
-        mutableStateMapOf<String, Boolean>().apply { items.forEach { put(it.key, vm.prefs.reminder(it.key, it.key == "batas")) } }
+        mutableStateMapOf<String, Boolean>().apply { items.forEach { put(it.key, vm.prefs.reminder(it.key, it.key == "harian" || it.key == "batas")) } }
     }
 
     var itemDipilih by remember { mutableStateOf<ItemPengingat?>(null) }

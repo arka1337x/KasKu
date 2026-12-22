@@ -8,6 +8,7 @@ import com.kasku.app.data.KasDatabase
 import com.kasku.app.data.Prefs
 import com.kasku.app.data.Transaksi
 import com.kasku.app.notif.Notif
+import com.kasku.app.notif.Pengingat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -38,8 +39,10 @@ class KasViewModel(app: Application) : AndroidViewModel(app) {
 
     init {
         viewModelScope.launch(Dispatchers.IO) {
+            val app = getApplication<Application>()
+            Pengingat.inisialisasiSemua(app)
             _currentUser.collectLatest { email ->
-                val dao = KasDatabase.get(getApplication(), email).dao()
+                val dao = KasDatabase.get(app, email).dao()
                 if (dao.jumlahAnggaran() == 0) {
                     Kategori.semua.forEach { dao.simpanAnggaran(Anggaran(it, Kategori.batasAwal.getValue(it))) }
                 }

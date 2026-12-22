@@ -50,7 +50,7 @@ class Prefs(context: Context) {
         get() = sp.getLong("target_nominal", 3_000_000L)
         set(v) { sp.edit().putLong("target_nominal", v).apply() }
 
-    fun reminder(key: String, def: Boolean = false): Boolean = sp.getBoolean("r_$key", def)
+    fun reminder(key: String, def: Boolean = (key == "harian" || key == "batas")): Boolean = sp.getBoolean("r_$key", def)
     fun setReminder(key: String, v: Boolean) { sp.edit().putBoolean("r_$key", v).apply() }
 
     fun reminderHour(key: String, defaultHour: Int): Int = sp.getInt("r_hour_$key", defaultHour)
