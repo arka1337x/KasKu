@@ -28,7 +28,7 @@
 - 📈 **Fitur Rekap Keuangan Fleksibel**: Lihat rekapitulasi keuangan (pemasukan, pengeluaran, dan sisa saldo) berdasarkan **Hari Ini**, **Minggu Ini**, dan **Bulan Ini** langsung dari halaman Profil.
 - 💸 **Pencatatan Transaksi Cepat**: Catat pemasukan, pengeluaran, atau lakukan *Top Up* / isi saldo dompet dalam hitungan detik.
 - 🎯 **Manajemen Anggaran & Alert 80%**: Tetapkan batas anggaran per kategori (makanan, kos, transport, dll.). Aplikasi akan memberikan peringatan otomatis saat pengeluaran mendekati atau mencapai **80%** dari batas anggaran.
-- ⏰ **Pengingat Pintar (Smart Reminders)**: Jadwal notifikasi otomatis menggunakan `WorkManager` & Kotlin Coroutines untuk pengingat harian jam 20.00, tagihan kos, pengingat patungan, hingga laporan keuangan mingguan.
+- ⏰ **Pengingat Pintar (Smart Reminders)**: Jadwal notifikasi otomatis menggunakan `WorkManager` & Kotlin Coroutines. Tetap aktif di latar belakang (bahkan saat aplikasi ditutup/swiped away), dilengkapi **auto-initialization** saat startup & **BootReceiver** agar notifikasi tetap berjalan otomatis setelah HP direstart.
 - 👤 **Manajemen Profil & Sesi Lokal**: Fitur login lokal yang aman dan halaman profil pengguna.
 
 ---
@@ -61,7 +61,7 @@ KasKu memanfaatkan fitur-fitur powerful dari **Kotlin** untuk performa yang opti
 com.kasku.app/
 │
 ├── data/               # Room Database (Entity, DAO, Database) & Prefs
-├── notif/              # Notifikasi sistem & ReminderWorker (WorkManager + Coroutines)
+├── notif/              # Notifikasi sistem, ReminderWorker & BootReceiver (WorkManager + BroadcastReceiver)
 ├── ui/                 # Kumpulan Screen Jetpack Compose (100% Kotlin UI)
 │   ├── HomeScreen.kt       # Dashboard utama & ringkasan saldo akun
 │   ├── AnggaranScreen.kt   # Pengaturan & monitoring budget
