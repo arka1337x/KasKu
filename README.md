@@ -84,7 +84,7 @@ com.kasku.app/
 
 1. **Clone repository ini** atau download sebagai ZIP:
    ```bash
-   git clone https://github.com/CuteXploit/KasKu.git
+   git clone https://github.com/arka1337x/KasKu.git
    ```
 2. Buka **Android Studio** (disarankan versi Hedgehog, Iguana, Koala, atau yang lebih baru).
 3. Pilih **File > Open** dan arahkan ke folder `KasKu`.
