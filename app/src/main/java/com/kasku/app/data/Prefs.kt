@@ -70,4 +70,18 @@ class Prefs(context: Context) {
 
     fun reminderDayOfMonth(key: String, defaultDay: Int): Int = sp.getInt("r_dom_$key", defaultDay)
     fun setReminderDayOfMonth(key: String, day: Int) { sp.edit().putInt("r_dom_$key", day).apply() }
+
+    fun isPanduanSelesai(userEmail: String = email): Boolean {
+        val key = userEmail.lowercase().trim()
+        return sp.getBoolean("panduan_${if (key.isBlank()) "default" else key}", false)
+    }
+
+    fun setPanduanSelesai(userEmail: String = email, selesai: Boolean) {
+        val key = userEmail.lowercase().trim()
+        sp.edit().putBoolean("panduan_${if (key.isBlank()) "default" else key}", selesai).apply()
+    }
+
+    var sudahLihatPanduan: Boolean
+        get() = isPanduanSelesai(email)
+        set(v) { setPanduanSelesai(email, v) }
 }

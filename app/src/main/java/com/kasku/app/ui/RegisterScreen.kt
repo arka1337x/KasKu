@@ -79,6 +79,7 @@ fun RegisterScreen(vm: KasViewModel, onDaftarSukses: () -> Unit, onKeLogin: () -
                         vm.prefs.email = trimmedEmail
                         vm.prefs.namaLengkap = nama.trim()
                         vm.prefs.sudahLogin = true
+                        vm.prefs.setPanduanSelesai(trimmedEmail, false)
                         vm.refreshUser()
                         Toast.makeText(ctx, "Pendaftaran berhasil! Akun tersimpan di perangkat.", Toast.LENGTH_SHORT).show()
                         onDaftarSukses()

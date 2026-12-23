@@ -33,6 +33,8 @@ fun HomeScreen(vm: KasViewModel, onIsiSaldo: () -> Unit) {
         .maxByOrNull { (r.perKategori[it.kategori] ?: 0L).toFloat() / it.batas }
     val warnPersen = warn?.let { ((r.perKategori[it.kategori] ?: 0L) * 100 / it.batas).toInt() } ?: 0
 
+    var showPanduan by remember { mutableStateOf(!vm.prefs.sudahLihatPanduan) }
+
     Column(
         Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)
     ) {
@@ -115,6 +117,15 @@ fun HomeScreen(vm: KasViewModel, onIsiSaldo: () -> Unit) {
             }
         }
         Spacer(Modifier.height(110.dp))
+    }
+
+    if (showPanduan) {
+        PanduanDialog(
+            onSelesai = {
+                vm.prefs.sudahLihatPanduan = true
+                showPanduan = false
+            }
+        )
     }
 }
 

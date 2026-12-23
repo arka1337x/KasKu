@@ -13,6 +13,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
 import androidx.compose.material.icons.outlined.CalendarMonth
@@ -76,6 +77,7 @@ fun ProfilScreen(vm: KasViewModel, onKeluar: () -> Unit) {
     var dialogEditTanggal by remember { mutableStateOf(false) }
     var dialogRekapCatatan by remember { mutableStateOf(false) }
     var dialogDiagramKeuangan by remember { mutableStateOf(false) }
+    var dialogPanduan by remember { mutableStateOf(false) }
 
     var filterRekap by remember { mutableStateOf("Bulan Ini") }
     val rRekap = remember(trx, filterRekap) {
@@ -214,6 +216,7 @@ fun ProfilScreen(vm: KasViewModel, onKeluar: () -> Unit) {
         Kartu {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 BarisMenu(Icons.AutoMirrored.Outlined.ReceiptLong, "Rekap Catatan Transaksi", "${trx.size} catatan") { dialogRekapCatatan = true }
+                BarisMenu(Icons.AutoMirrored.Outlined.HelpOutline, "Panduan & Petunjuk Fitur", "") { dialogPanduan = true }
                 BarisMenu(Icons.Outlined.Person, "Edit Profil", "Nama & Bio") { dialogEditProfil = true }
                 BarisMenu(Icons.Outlined.Savings, "Target Tabungan", targetNama) { dialogEditTarget = true }
                 val hariNama = listOf("", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu")
@@ -240,6 +243,13 @@ fun ProfilScreen(vm: KasViewModel, onKeluar: () -> Unit) {
         DialogDiagramKeuangan(
             trxList = trx,
             onTutup = { dialogDiagramKeuangan = false }
+        )
+    }
+
+    // Dialog Panduan Fitur KasKu
+    if (dialogPanduan) {
+        PanduanDialog(
+            onSelesai = { dialogPanduan = false }
         )
     }
 
