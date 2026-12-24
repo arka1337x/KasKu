@@ -23,13 +23,16 @@
 
 ## ✨ Fitur Utama
 
+- 🎬 **Animated Splash Screen & Hardware Acceleration**: Animasi pembuka video resolusi tinggi berbasis `TextureView` & `MediaPlayer` dengan transisi *crossfade* 60/120 FPS tanpa kilatan layar putih (*no white flash*).
 - 📊 **Dashboard Keuangan Komprehensif**: Pantau total saldo, ringkasan pemasukan, dan pengeluaran secara real-time dengan visualisasi yang intuitif.
 - 💳 **Kategori Saldo Akun (Tunai, Mobile Banking, E-Wallet)**: Kelola dan pantau rincian saldo berdasarkan tempat penyimpanan uang (Tunai, M-Banking, dan E-Wallet) saat melakukan *Top Up* atau pencatatan pengeluaran.
+- 🔄 **Transfer Saldo Antar Akun & Reset Saldo**: Kirim saldo antar dompet (tarik tunai ATM / transfer e-wallet) atau sesuaikan saldo dompet per akun secara presisi.
 - 📈 **Fitur Rekap Keuangan Fleksibel**: Lihat rekapitulasi keuangan (pemasukan, pengeluaran, dan sisa saldo) berdasarkan **Hari Ini**, **Minggu Ini**, dan **Bulan Ini** langsung dari halaman Profil.
 - 💸 **Pencatatan Transaksi Cepat**: Catat pemasukan, pengeluaran, atau lakukan *Top Up* / isi saldo dompet dalam hitungan detik.
 - 🎯 **Manajemen Anggaran & Alert 80%**: Tetapkan batas anggaran per kategori (makanan, kos, transport, dll.). Aplikasi akan memberikan peringatan otomatis saat pengeluaran mendekati atau mencapai **80%** dari batas anggaran.
-- ⏰ **Pengingat Pintar (Smart Reminders)**: Jadwal notifikasi otomatis menggunakan `WorkManager` & Kotlin Coroutines. Tetap aktif di latar belakang (bahkan saat aplikasi ditutup/swiped away), dilengkapi **auto-initialization** saat startup & **BootReceiver** agar notifikasi tetap berjalan otomatis setelah HP direstart.
-- 👤 **Manajemen Profil & Sesi Lokal**: Fitur login lokal yang aman dan halaman profil pengguna.
+- ⏰ **Pengingat Pintar (Smart Reminders)**: Jadwal notifikasi otomatis menggunakan `Notif` & Kotlin Coroutines. Tetap aktif di latar belakang, dilengkapi **auto-initialization** saat startup & **BootReceiver** agar notifikasi tetap berjalan otomatis setelah HP direstart.
+- 💡 **Interactive Spotlight Tour (`PanduanDialog`)**: Efek sorotan *canvas cutout* transparan yang memandu pengguna baru memahami setiap fitur dengan interaktif.
+- 🔐 **Manajemen Profil & Database Terisolasi**: Sistem login & registrasi dengan nama lengkap pengguna, avatar kustom, serta database Room terisolasi per email (`kasku_<email>.db`).
 
 ---
 
@@ -37,7 +40,7 @@
 
 KasKu memanfaatkan fitur-fitur powerful dari **Kotlin** untuk performa yang optimal dan *clean code*:
 - **Null Safety**: Mencegah *NullPointerException* (*NPE*) pada data transaksi dan manajemen saldo yang krusial.
-- **Kotlin Coroutines & Flow**: Mengelola operasi asynchronous (Room Database queries, background tasks di WorkManager) secara efisien tanpa memblokir Main Thread (*UI Smooth*).
+- **Kotlin Coroutines & Flow**: Mengelola operasi asynchronous (Room Database queries, background tasks) secara efisien tanpa memblokir Main Thread (*UI Smooth*).
 - **Jetpack Compose UI DSL**: Antarmuka sepenuhnya dibangun dengan Kotlin declarative UI, membuat kode UI lebih ringkas, reaktif, dan mudah di-maintain.
 - **Extension Functions & Higher-Order Functions**: Digunakan untuk formatting mata uang Rupiah (`IDR`) dan manipulasi data transaksi yang elegan.
 
@@ -49,8 +52,9 @@ KasKu memanfaatkan fitur-fitur powerful dari **Kotlin** untuk performa yang opti
 - **Asynchronous**: Kotlin Coroutines & `StateFlow`
 - **UI Toolkit**: [Jetpack Compose](https://developer.android.com/jetpack/compose) + [Material 3](https://m3.material.io)
 - **Arsitektur**: MVVM (Model-View-ViewModel)
-- **Database Lokal**: [Room Database](https://developer.android.com/training/data-storage/room) untuk penyimpanan transaksi & anggaran (dengan *destructive migration support*)
-- **Background Work**: [WorkManager](https://developer.android.com/topic/libraries/architecture/workmanager) dengan CoroutineWorker untuk penjadwalan pengingat & notifikasi
+- **Media Playback**: `TextureView` + `MediaPlayer` untuk Splash Screen Video Hardware Accelerated
+- **Database Lokal**: [Room Database](https://developer.android.com/training/data-storage/room) untuk penyimpanan transaksi & anggaran (terisolasi per akun)
+- **Notifikasi**: Android Notification Manager & `BroadcastReceiver` (`BootReceiver`)
 - **Penyimpanan Pref**: SharedPreferences / Prefs helper untuk sesi login & preferensi pengguna
 
 ---
@@ -60,22 +64,24 @@ KasKu memanfaatkan fitur-fitur powerful dari **Kotlin** untuk performa yang opti
 ```text
 com.kasku.app/
 │
-├── data/               # Room Database (Entity, DAO, Database) & Prefs
-├── notif/              # Notifikasi sistem, ReminderWorker & BootReceiver (WorkManager + BroadcastReceiver)
+├── data/               # Room Database (Entity, DAO, Database) & Prefs (SharedPreferences)
+├── notif/              # Notifikasi sistem & BootReceiver (Notification Manager + BroadcastReceiver)
 ├── ui/                 # Kumpulan Screen Jetpack Compose (100% Kotlin UI)
+│   ├── SplashScreen.kt     # Video Splash Screen dengan TextureView & Crossfade
 │   ├── HomeScreen.kt       # Dashboard utama & ringkasan saldo akun
 │   ├── AnggaranScreen.kt   # Pengaturan & monitoring budget
 │   ├── PengingatScreen.kt  # Pengaturan jadwal notifikasi
 │   ├── ProfilScreen.kt     # Halaman profil, target tabungan & rekap keuangan
+│   ├── PanduanDialog.kt    # Interactive Spotlight Tour (Spotlight canvas cutout)
 │   ├── LoginScreen.kt      # Autentikasi lokal
 │   ├── RegisterScreen.kt   # Pendaftaran akun
-│   ├── FormScreens.kt      # Form Tambah Transaksi & Isi Saldo (dengan pilihan akun)
+│   ├── FormScreens.kt      # Form Tambah Transaksi, Isi Saldo, & Transfer Saldo
 │   └── Components.kt       # Komponen UI reusable (M3)
 │
 ├── KasViewModel.kt     # ViewModel utama (State management, Coroutines & business logic)
-├── KasKuApp.kt         # Application class
+├── KasKuApp.kt         # Entry point Jetpack Compose & Navigation Host
 ├── Util.kt             # Utility functions (Formatter Rupiah, kalkulasi rekap & akun)
-└── MainActivity.kt     # Entry point & Navigasi utama
+└── MainActivity.kt     # Entry point Activity & Izin Notifikasi
 ```
 
 ---
@@ -86,10 +92,10 @@ com.kasku.app/
    ```bash
    git clone https://github.com/arka1337x/KasKu.git
    ```
-2. Buka **Android Studio** (disarankan versi Hedgehog, Iguana, Koala, atau yang lebih baru).
+2. Buka **Android Studio** (disarankan versi Ladybug / 2024.2+ atau yang lebih baru).
 3. Pilih **File > Open** dan arahkan ke folder `KasKu`.
 4. Tunggu proses **Gradle Sync** selesai (pastikan terhubung internet untuk mengunduh dependensi pertama kali).
-5. Jalankan aplikasi pada **Emulator** atau **Perangkat Fisik** (Minimal Android 7.0 / API 24).
+5. Jalankan aplikasi pada **Emulator** atau **Perangkat Fisik** (Minimal Android 8.0 / API 26).
 
 ---
 

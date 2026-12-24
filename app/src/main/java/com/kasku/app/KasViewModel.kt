@@ -13,6 +13,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
@@ -24,6 +25,8 @@ class KasViewModel(app: Application) : AndroidViewModel(app) {
     val prefs = Prefs(app)
 
     private val _currentUser = MutableStateFlow(prefs.email)
+    private val _isDataReady = MutableStateFlow(false)
+    val isDataReady = _isDataReady.asStateFlow()
 
     fun refreshUser() {
         _currentUser.value = prefs.email
@@ -41,10 +44,16 @@ class KasViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch(Dispatchers.IO) {
             val app = getApplication<Application>()
             Pengingat.inisialisasiSemua(app)
-            _currentUser.collectLatest { email ->
-                val dao = KasDatabase.get(app, email).dao()
-                if (dao.jumlahAnggaran() == 0) {
-                    Kategori.semua.forEach { dao.simpanAnggaran(Anggaran(it, Kategori.batasAwal.getValue(it))) }
+            val email = _currentUser.value
+            val dao = KasDatabase.get(app, email).dao()
+            if (dao.jumlahAnggaran() == 0) {
+                Kategori.semua.forEach { dao.simpanAnggaran(Anggaran(it, Kategori.batasAwal.getValue(it))) }
+            }
+            _isDataReady.value = true
+            _currentUser.collectLatest { curEmail ->
+                val curDao = KasDatabase.get(app, curEmail).dao()
+                if (curDao.jumlahAnggaran() == 0) {
+                    Kategori.semua.forEach { curDao.simpanAnggaran(Anggaran(it, Kategori.batasAwal.getValue(it))) }
                 }
             }
         }

@@ -6,25 +6,42 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.kasku.app.ui.*
+import com.kasku.app.ui.AnggaranScreen
+import com.kasku.app.ui.HomeScreen
+import com.kasku.app.ui.IsiSaldoScreen
+import com.kasku.app.ui.Latar
+import com.kasku.app.ui.LoginScreen
+import com.kasku.app.ui.NavMengambang
+import com.kasku.app.ui.PengingatScreen
+import com.kasku.app.ui.ProfilScreen
+import com.kasku.app.ui.RegisterScreen
+import com.kasku.app.ui.SplashScreen
+import com.kasku.app.ui.TambahScreen
+import com.kasku.app.ui.TransferScreen
 
 @Composable
 fun KasKuApp(vm: KasViewModel) {
     val nav = rememberNavController()
     val route = nav.currentBackStackEntryAsState().value?.destination?.route
     val utama = listOf("home", "anggaran", "pengingat", "profil")
+    val isReady by vm.isDataReady.collectAsStateWithLifecycle()
+    var showSplash by remember { mutableStateOf(true) }
 
     Box(Modifier.fillMaxSize().background(Latar)) {
         NavHost(
             navController = nav,
             startDestination = if (vm.prefs.sudahLogin) "home" else "login",
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.fillMaxSize(),
         ) {
             composable("login") {
                 LoginScreen(
@@ -62,6 +79,14 @@ fun KasKuApp(vm: KasViewModel) {
                 },
                 onTambah = { nav.navigate("tambah") },
                 modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding()
+            )
+        }
+        if (showSplash) {
+            SplashScreen(
+                isReady = isReady,
+                onSplashFinished = {
+                    showSplash = false
+                },
             )
         }
     }

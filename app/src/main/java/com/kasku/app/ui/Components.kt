@@ -42,6 +42,19 @@ val HijauMuda = Color(0xFFE3F3EC)
 val BiruMuda = Color(0xFFE1EDFB)
 val Biru = Color(0xFF1D5FA8)
 
+fun getAvatarBgColor(warna: String): Color = when (warna) {
+    "Hijau" -> Hijau
+    "Biru" -> Biru
+    "Amber" -> Amber
+    "Ink" -> Ink
+    else -> Lime
+}
+
+fun getAvatarFgColor(warna: String): Color = when (warna) {
+    "Hijau", "Biru", "Amber", "Ink" -> Color.White
+    else -> Ink
+}
+
 @Composable
 fun KasKuTheme(content: @Composable () -> Unit) {
     MaterialTheme(

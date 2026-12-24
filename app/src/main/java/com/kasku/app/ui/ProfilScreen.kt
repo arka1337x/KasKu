@@ -41,19 +41,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kasku.app.*
 import com.kasku.app.data.Transaksi
 
-private fun getAvatarBgColor(warna: String): Color = when (warna) {
-    "Hijau" -> Hijau
-    "Biru" -> Biru
-    "Amber" -> Amber
-    "Ink" -> Ink
-    else -> Lime
-}
-
-private fun getAvatarFgColor(warna: String): Color = when (warna) {
-    "Hijau", "Biru", "Amber", "Ink" -> Color.White
-    else -> Ink
-}
-
 @Composable
 fun ProfilScreen(vm: KasViewModel, onKeluar: () -> Unit) {
     val trx by vm.transaksi.collectAsStateWithLifecycle()

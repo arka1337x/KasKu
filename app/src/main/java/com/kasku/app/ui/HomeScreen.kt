@@ -28,7 +28,13 @@ fun HomeScreen(vm: KasViewModel, onIsiSaldo: () -> Unit) {
     val ang by vm.anggaran.collectAsStateWithLifecycle()
     val r = remember(trx) { hitungBulan(trx) }
     val saldoAkun = remember(trx) { hitungSaldoAkun(trx) }
-    val nama = vm.prefs.email.substringBefore("@").replaceFirstChar { it.uppercase() }.ifBlank { "Kamu" }
+    val namaLengkap = vm.prefs.namaLengkap.trim()
+    val nama = if (namaLengkap.isNotBlank()) {
+        namaLengkap
+    } else {
+        vm.prefs.email.substringBefore("@").replaceFirstChar { it.uppercase() }.ifBlank { "Kamu" }
+    }
+    val avatarWarna = vm.prefs.avatarWarna
     val warn = ang.filter { it.batas > 0 }
         .maxByOrNull { (r.perKategori[it.kategori] ?: 0L).toFloat() / it.batas }
     val warnPersen = warn?.let { ((r.perKategori[it.kategori] ?: 0L) * 100 / it.batas).toInt() } ?: 0
@@ -44,8 +50,15 @@ fun HomeScreen(vm: KasViewModel, onIsiSaldo: () -> Unit) {
                 Text("Selamat datang", fontSize = 13.sp, color = Abu)
                 Text(nama, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
             }
-            Box(Modifier.size(44.dp).clip(CircleShape).background(Lime), contentAlignment = Alignment.Center) {
-                Text(nama.take(1), fontWeight = FontWeight.ExtraBold)
+            Box(
+                Modifier.size(44.dp).clip(CircleShape).background(getAvatarBgColor(avatarWarna)),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    nama.take(1).uppercase(),
+                    fontWeight = FontWeight.ExtraBold,
+                    color = getAvatarFgColor(avatarWarna)
+                )
             }
         }
         Spacer(Modifier.height(16.dp))
