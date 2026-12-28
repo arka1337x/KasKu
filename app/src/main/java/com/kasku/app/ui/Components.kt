@@ -74,6 +74,8 @@ val CurrentHijauMuda: Color @Composable get() = LocalKasKuTheme.current.hijau.co
 val CurrentTextPrimary: Color @Composable get() = if (LocalKasKuTheme.current.isDarkLatar) Color.White else LocalKasKuTheme.current.ink
 val CurrentTextSecondary: Color @Composable get() = if (LocalKasKuTheme.current.isDarkLatar) Color(0xFFA1A1AA) else Abu
 val CurrentCardBg: Color @Composable get() = if (LocalKasKuTheme.current.isDarkLatar) Color(0xFF18181B) else Color.White
+val CurrentAmber: Color @Composable get() = if (LocalKasKuTheme.current.isDarkLatar) Color(0xFFF59E0B) else Amber
+val CurrentAmberMuda: Color @Composable get() = if (LocalKasKuTheme.current.isDarkLatar) Color(0xFF78350F) else AmberMuda
 
 @Composable
 fun getAvatarBgColor(warna: String): Color = when (warna) {
@@ -167,7 +169,7 @@ fun BarisKategori(k: String, terpakai: Long, batas: Long, onClick: (() -> Unit)?
         Modifier.fillMaxWidth().then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        ChipIkon(ikonKategori(k), if (warn) AmberMuda else CurrentHijauMuda, if (warn) Amber else CurrentHijau)
+        ChipIkon(ikonKategori(k), if (warn) CurrentAmberMuda else CurrentHijauMuda, if (warn) CurrentAmber else CurrentHijau)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -175,7 +177,7 @@ fun BarisKategori(k: String, terpakai: Long, batas: Long, onClick: (() -> Unit)?
                 Text("${rpSingkat(terpakai)} / ${rpSingkat(batas)}", fontSize = 13.sp, color = CurrentTextSecondary)
             }
             Spacer(Modifier.height(7.dp))
-            Progres(p, if (warn) Amber else CurrentHijau)
+            Progres(p, if (warn) CurrentAmber else CurrentHijau)
         }
     }
 }

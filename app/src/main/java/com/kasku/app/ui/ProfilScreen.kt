@@ -495,11 +495,11 @@ private fun DialogDiagramKeuangan(
 
                         Column {
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                Text("Pengeluaran", fontSize = 12.sp, color = Amber, fontWeight = FontWeight.Bold)
-                                Text(rp(totalKeluar), fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
+                                Text("Pengeluaran", fontSize = 12.sp, color = CurrentAmber, fontWeight = FontWeight.Bold)
+                                Text(rp(totalKeluar), fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, color = CurrentTextPrimary)
                             }
                             Spacer(Modifier.height(4.dp))
-                            Progres(ratioKeluar, Amber)
+                            Progres(ratioKeluar, CurrentAmber)
                         }
                     }
                 }
@@ -587,7 +587,7 @@ private fun DialogRekapCatatan(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text("Masuk: ${rp(totalMasuk)}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = CurrentHijau)
-                        Text("Keluar: ${rp(totalKeluar)}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = CurrentTextPrimary)
+                        Text("Keluar: ${rp(totalKeluar)}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = CurrentAmber)
                     }
                 }
 

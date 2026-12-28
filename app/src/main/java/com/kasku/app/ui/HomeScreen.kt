@@ -103,10 +103,11 @@ fun HomeScreen(vm: KasViewModel, onIsiSaldo: () -> Unit) {
         if (warn != null && warnPersen >= 80) {
             Spacer(Modifier.height(12.dp))
             val sisa = (warn.batas - (r.perKategori[warn.kategori] ?: 0L)).coerceAtLeast(0)
-            Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp), color = AmberMuda) {
+            Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp), color = CurrentAmberMuda) {
                 Text(
                     "${warn.kategori} sudah $warnPersen%. Sisa jatah ${rp(sisa)}, tahan dulu ya.",
-                    color = Color(0xFF7A3A05), fontSize = 13.sp, lineHeight = 18.sp,
+                    color = if (LocalKasKuTheme.current.isDarkLatar) Color(0xFFFDEBD3) else Color(0xFF7A3A05),
+                    fontSize = 13.sp, lineHeight = 18.sp,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
                 )
             }
@@ -171,17 +172,17 @@ fun BarisTransaksi(t: Transaksi) {
         if (masuk) ChipIkon(Icons.Outlined.AccountBalanceWallet, CurrentHijauMuda, CurrentHijau)
         else ChipIkon(
             ikonKategori(t.kategori),
-            if (t.kategori == "Jajan & kopi") AmberMuda else CurrentHijauMuda,
-            if (t.kategori == "Jajan & kopi") Amber else CurrentHijau
+            if (t.kategori == "Jajan & kopi") CurrentAmberMuda else CurrentHijauMuda,
+            if (t.kategori == "Jajan & kopi") CurrentAmber else CurrentHijau
         )
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(t.catatan.ifBlank { t.kategori }, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-            Text("${t.kategori} · ${labelTanggal(t.tanggal)}", fontSize = 12.sp, color = Abu)
+            Text(t.catatan.ifBlank { t.kategori }, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = CurrentTextPrimary)
+            Text("${t.kategori} · ${labelTanggal(t.tanggal)}", fontSize = 12.sp, color = CurrentTextSecondary)
         }
         Text(
             (if (masuk) "+ " else "- ") + rp(t.jumlah),
-            fontWeight = FontWeight.Bold, fontSize = 14.sp, color = if (masuk) CurrentHijau else CurrentInk
+            fontWeight = FontWeight.Bold, fontSize = 14.sp, color = if (masuk) CurrentHijau else CurrentTextPrimary
         )
     }
 }
