@@ -1,5 +1,6 @@
 package com.kasku.app.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -70,6 +71,10 @@ val CurrentHijau: Color @Composable get() = LocalKasKuTheme.current.hijau
 val CurrentLatar: Color @Composable get() = LocalKasKuTheme.current.latar
 val CurrentHijauMuda: Color @Composable get() = LocalKasKuTheme.current.hijau.copy(alpha = 0.15f)
 
+val CurrentTextPrimary: Color @Composable get() = if (LocalKasKuTheme.current.isDarkLatar) Color.White else LocalKasKuTheme.current.ink
+val CurrentTextSecondary: Color @Composable get() = if (LocalKasKuTheme.current.isDarkLatar) Color(0xFFA1A1AA) else Abu
+val CurrentCardBg: Color @Composable get() = if (LocalKasKuTheme.current.isDarkLatar) Color(0xFF18181B) else Color.White
+
 @Composable
 fun getAvatarBgColor(warna: String): Color = when (warna) {
     "Hijau" -> CurrentHijau
@@ -82,20 +87,37 @@ fun getAvatarBgColor(warna: String): Color = when (warna) {
 @Composable
 fun getAvatarFgColor(warna: String): Color = when (warna) {
     "Hijau", "Biru", "Amber", "Ink" -> Color.White
-    else -> CurrentInk
+    else -> if (LocalKasKuTheme.current.isDarkLatar) Color.Black else CurrentInk
 }
 
 @Composable
 fun KasKuTheme(namaTema: String = "Mint", content: @Composable () -> Unit) {
     val tema = remember(namaTema) { DaftarTema.get(namaTema) }
-    CompositionLocalProvider(LocalKasKuTheme provides tema) {
+    val isDark = tema.isDarkLatar
+    CompositionLocalProvider(
+        LocalKasKuTheme provides tema,
+        LocalContentColor provides (if (isDark) Color.White else tema.ink)
+    ) {
         MaterialTheme(
-            colorScheme = lightColorScheme(
-                primary = tema.ink, onPrimary = tema.lime,
-                background = tema.latar, onBackground = if (tema.isDarkLatar) Color.White else tema.ink,
-                surface = if (tema.isDarkLatar) Color(0xFF18181B) else Color.White,
-                onSurface = if (tema.isDarkLatar) Color.White else tema.ink
-            ),
+            colorScheme = if (isDark) {
+                darkColorScheme(
+                    primary = tema.lime,
+                    onPrimary = Color.Black,
+                    background = tema.latar,
+                    onBackground = Color.White,
+                    surface = Color(0xFF18181B),
+                    onSurface = Color.White
+                )
+            } else {
+                lightColorScheme(
+                    primary = tema.ink,
+                    onPrimary = tema.lime,
+                    background = tema.latar,
+                    onBackground = tema.ink,
+                    surface = Color.White,
+                    onSurface = tema.ink
+                )
+            },
             content = content
         )
     }
@@ -103,17 +125,16 @@ fun KasKuTheme(namaTema: String = "Mint", content: @Composable () -> Unit) {
 
 @Composable
 fun Kartu(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    val isDark = LocalKasKuTheme.current.isDarkLatar
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(24.dp),
-        color = if (isDark) Color(0xFF18181B) else Color.White,
+        color = CurrentCardBg,
         shadowElevation = 3.dp
     ) { Column(Modifier.padding(16.dp), content = content) }
 }
 
 @Composable
-fun Progres(p: Float, warna: Color, track: Color = Color(0xFFE6E9E4)) {
+fun Progres(p: Float, warna: Color, track: Color = if (LocalKasKuTheme.current.isDarkLatar) Color(0xFF27272A) else Color(0xFFE6E9E4)) {
     Box(Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)).background(track)) {
         Box(
             Modifier.fillMaxWidth(p.coerceIn(0f, 1f)).fillMaxHeight()
@@ -150,8 +171,8 @@ fun BarisKategori(k: String, terpakai: Long, batas: Long, onClick: (() -> Unit)?
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(k, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                Text("${rpSingkat(terpakai)} / ${rpSingkat(batas)}", fontSize = 13.sp, color = Abu)
+                Text(k, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = CurrentTextPrimary)
+                Text("${rpSingkat(terpakai)} / ${rpSingkat(batas)}", fontSize = 13.sp, color = CurrentTextSecondary)
             }
             Spacer(Modifier.height(7.dp))
             Progres(p, if (warn) Amber else CurrentHijau)
@@ -165,11 +186,16 @@ fun PilihChip(teks: String, aktif: Boolean, onClick: () -> Unit) {
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(22.dp),
-        color = if (aktif) CurrentInk else if (isDark) Color(0xFF27272A) else Color.White,
+        color = if (aktif) CurrentLime else if (isDark) Color(0xFF27272A) else Color.White,
         shadowElevation = if (aktif) 0.dp else 2.dp
     ) {
         Box(Modifier.heightIn(min = 44.dp).padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
-            Text(teks, color = if (aktif) CurrentLime else if (isDark) Color.White else CurrentInk, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
+            Text(
+                teks,
+                color = if (aktif) Color.Black else CurrentTextPrimary,
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 13.sp
+            )
         }
     }
 }
@@ -185,13 +211,15 @@ fun BarisChip(content: @Composable RowScope.() -> Unit) {
 
 @Composable
 fun TombolUtama(teks: String, enabled: Boolean = true, onClick: () -> Unit) {
+    val isDark = LocalKasKuTheme.current.isDarkLatar
     Button(
         onClick = onClick,
         enabled = enabled,
         modifier = Modifier.fillMaxWidth().height(56.dp),
         shape = RoundedCornerShape(18.dp),
         colors = ButtonDefaults.buttonColors(
-            containerColor = CurrentInk, contentColor = CurrentLime,
+            containerColor = if (isDark) CurrentLime else CurrentInk,
+            contentColor = if (isDark) Color.Black else CurrentLime,
             disabledContainerColor = Color(0xFF9AA59E), disabledContentColor = Color.White
         )
     ) { Text(teks, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp) }
@@ -206,13 +234,15 @@ fun KolomTeks(
     val isDark = LocalKasKuTheme.current.isDarkLatar
     TextField(
         value = nilai, onValueChange = onChange,
-        label = { Text(label) }, singleLine = true,
+        label = { Text(label, color = CurrentTextSecondary) }, singleLine = true,
         shape = RoundedCornerShape(16.dp),
         keyboardOptions = KeyboardOptions(keyboardType = keyboard),
         visualTransformation = if (password) PasswordVisualTransformation() else VisualTransformation.None,
         colors = TextFieldDefaults.colors(
             focusedContainerColor = if (isDark) Color(0xFF27272A) else Color.White,
             unfocusedContainerColor = if (isDark) Color(0xFF27272A) else Color.White,
+            focusedTextColor = CurrentTextPrimary,
+            unfocusedTextColor = CurrentTextPrimary,
             focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent
         ),
         modifier = modifier.fillMaxWidth().shadow(3.dp, RoundedCornerShape(16.dp))
@@ -222,8 +252,8 @@ fun KolomTeks(
 @Composable
 fun Judul(t: String, s: String) {
     Column(Modifier.padding(top = 16.dp, bottom = 12.dp)) {
-        Text(t, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
-        Text(s, fontSize = 13.sp, color = Abu)
+        Text(t, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = CurrentTextPrimary)
+        Text(s, fontSize = 13.sp, color = CurrentTextSecondary)
     }
 }
 
@@ -232,7 +262,7 @@ fun DialogAngka(judul: String, awal: Long, onSimpan: (Long) -> Unit, onBatal: ()
     var v by remember { mutableStateOf(awal.toString()) }
     AlertDialog(
         onDismissRequest = onBatal,
-        title = { Text(judul) },
+        title = { Text(judul, color = CurrentTextPrimary) },
         text = {
             OutlinedTextField(
                 value = v, onValueChange = { v = it.filter(Char::isDigit) }, singleLine = true,
@@ -248,6 +278,7 @@ fun DialogAngka(judul: String, awal: Long, onSimpan: (Long) -> Unit, onBatal: ()
 
 @Composable
 fun NavMengambang(route: String?, onNav: (String) -> Unit, onTambah: () -> Unit, modifier: Modifier = Modifier) {
+    val isDark = LocalKasKuTheme.current.isDarkLatar
     val tab = listOf(
         Triple("home", "Beranda", Icons.Outlined.Home),
         Triple("anggaran", "Anggaran", Icons.Outlined.AccountBalanceWallet),
@@ -257,7 +288,10 @@ fun NavMengambang(route: String?, onNav: (String) -> Unit, onTambah: () -> Unit,
     )
     Surface(
         modifier = modifier.padding(16.dp).fillMaxWidth().height(68.dp),
-        shape = RoundedCornerShape(34.dp), color = CurrentInk
+        shape = RoundedCornerShape(34.dp),
+        color = if (isDark) Color(0xFF18181B) else CurrentInk,
+        shadowElevation = 8.dp,
+        border = if (isDark) BorderStroke(1.dp, Color(0xFF27272A)) else null
     ) {
         Row(
             Modifier.padding(horizontal = 10.dp),
@@ -268,7 +302,7 @@ fun NavMengambang(route: String?, onNav: (String) -> Unit, onTambah: () -> Unit,
                 if (t == null) {
                     Surface(onClick = onTambah, shape = CircleShape, color = CurrentLime, modifier = Modifier.size(52.dp)) {
                         Box(contentAlignment = Alignment.Center) {
-                            Icon(Icons.Outlined.Add, "Tambah transaksi", tint = CurrentInk)
+                            Icon(Icons.Outlined.Add, "Tambah transaksi", tint = Color.Black)
                         }
                     }
                 } else {
@@ -279,13 +313,15 @@ fun NavMengambang(route: String?, onNav: (String) -> Unit, onTambah: () -> Unit,
                                 Modifier.height(44.dp).padding(horizontal = 14.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Icon(i, l, tint = CurrentInk, modifier = Modifier.size(20.dp))
+                                Icon(i, l, tint = Color.Black, modifier = Modifier.size(20.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text(l, color = CurrentInk, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
+                                Text(l, color = Color.Black, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
                             }
                         }
                     } else {
-                        IconButton(onClick = { onNav(r) }) { Icon(i, l, tint = Color(0xFFC5D0CA)) }
+                        IconButton(onClick = { onNav(r) }) {
+                            Icon(i, l, tint = if (isDark) Color(0xFFA1A1AA) else Color(0xFFC5D0CA))
+                        }
                     }
                 }
             }
