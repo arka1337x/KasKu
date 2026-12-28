@@ -101,6 +101,8 @@ com.kasku.app/
 
 ---
 
-## 📄 Lisensi
+## 📄 Hak Cipta & Lisensi
 
-Project ini dilisensikan di bawah [MIT License](LICENSE). Silakan gunakan dan kembangkan untuk kebutuhan belajar maupun produksi!
+Copyright © 2025 **ArkaDev (arka1337x)**. All Rights Reserved.
+
+Seluruh kode sumber dan aset dalam project **KasKu** dilindungi oleh undang-undang hak cipta. Dilarang keras menyalin, memodifikasi, mendistribusikan ulang, atau mengklaim project ini tanpa izin tertulis dari **ArkaDev (arka1337x)**. Informasi selengkapnya dapat dilihat pada file [LICENSE](LICENSE).
