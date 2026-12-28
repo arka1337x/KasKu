@@ -331,6 +331,7 @@ private fun DialogDiagramKeuangan(
         "Makan" -> Hijau
         "Jajan & kopi" -> Amber
         "Transport" -> Biru
+        "Kuota & Pulsa" -> Color(0xFF06B6D4)
         "Lainnya" -> Color(0xFF8B5CF6)
         "Transfer" -> Color(0xFFEC4899)
         else -> Color(0xFF6B7280)

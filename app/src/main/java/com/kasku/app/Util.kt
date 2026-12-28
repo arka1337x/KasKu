@@ -16,11 +16,12 @@ object Tipe {
 }
 
 object Kategori {
-    val semua = listOf("Makan", "Jajan & kopi", "Transport", "Lainnya")
+    val semua = listOf("Makan", "Jajan & kopi", "Transport", "Kuota & Pulsa", "Lainnya")
     val batasAwal = mapOf(
         "Makan" to 600_000L,
         "Jajan & kopi" to 300_000L,
         "Transport" to 250_000L,
+        "Kuota & Pulsa" to 150_000L,
         "Lainnya" to 350_000L
     )
     val sumber = listOf("Kiriman", "Gaji", "Beasiswa", "Lainnya")

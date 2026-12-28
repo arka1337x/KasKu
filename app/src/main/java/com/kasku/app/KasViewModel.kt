@@ -46,14 +46,18 @@ class KasViewModel(app: Application) : AndroidViewModel(app) {
             Pengingat.inisialisasiSemua(app)
             val email = _currentUser.value
             val dao = KasDatabase.get(app, email).dao()
-            if (dao.jumlahAnggaran() == 0) {
-                Kategori.semua.forEach { dao.simpanAnggaran(Anggaran(it, Kategori.batasAwal.getValue(it))) }
+            Kategori.semua.forEach { cat ->
+                if (dao.batas(cat) == null) {
+                    dao.simpanAnggaran(Anggaran(cat, Kategori.batasAwal[cat] ?: 150_000L))
+                }
             }
             _isDataReady.value = true
             _currentUser.collectLatest { curEmail ->
                 val curDao = KasDatabase.get(app, curEmail).dao()
-                if (curDao.jumlahAnggaran() == 0) {
-                    Kategori.semua.forEach { curDao.simpanAnggaran(Anggaran(it, Kategori.batasAwal.getValue(it))) }
+                Kategori.semua.forEach { cat ->
+                    if (curDao.batas(cat) == null) {
+                        curDao.simpanAnggaran(Anggaran(cat, Kategori.batasAwal[cat] ?: 150_000L))
+                    }
                 }
             }
         }

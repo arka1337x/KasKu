@@ -99,6 +99,7 @@ fun ikonKategori(k: String): ImageVector = when (k) {
     "Makan" -> Icons.Outlined.Restaurant
     "Jajan & kopi" -> Icons.Outlined.Coffee
     "Transport" -> Icons.Outlined.DirectionsBus
+    "Kuota & Pulsa" -> Icons.Outlined.Wifi
     else -> Icons.Outlined.Sell
 }
 
