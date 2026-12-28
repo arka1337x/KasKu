@@ -12,10 +12,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -28,7 +30,6 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.kasku.app.rp
 import com.kasku.app.rpSingkat
 
 val Ink = Color(0xFF0E1F19)
@@ -41,6 +42,35 @@ val AmberMuda = Color(0xFFFDEBD3)
 val HijauMuda = Color(0xFFE3F3EC)
 val BiruMuda = Color(0xFFE1EDFB)
 val Biru = Color(0xFF1D5FA8)
+
+data class TemaData(
+    val id: String,
+    val nama: String,
+    val ink: Color,
+    val lime: Color,
+    val hijau: Color,
+    val latar: Color,
+    val isDarkLatar: Boolean = false
+)
+
+object DaftarTema {
+    val mint = TemaData("Mint", "Fresh Mint 🍃", Color(0xFF0E1F19), Color(0xFFC8F169), Color(0xFF0F7B5F), Color(0xFFF3F4EF))
+    val ocean = TemaData("Ocean", "Biru Samudra 🌊", Color(0xFF0F172A), Color(0xFF38BDF8), Color(0xFF0284C7), Color(0xFFF0F6FF))
+    val purple = TemaData("Purple", "Ungu Malam 💜", Color(0xFF1E1B4B), Color(0xFFE879F9), Color(0xFF9333EA), Color(0xFFF7F0FF))
+    val sunset = TemaData("Sunset", "Warm Sunset 🌅", Color(0xFF1C1917), Color(0xFFF59E0B), Color(0xFFD97706), Color(0xFFFFFBEB))
+    val dark = TemaData("Dark", "Cyber Dark 🌙", Color(0xFF18181B), Color(0xFF22C55E), Color(0xFF16A34A), Color(0xFF09090B), isDarkLatar = true)
+
+    val semua = listOf(mint, ocean, purple, sunset, dark)
+
+    fun get(id: String): TemaData = semua.firstOrNull { it.id == id } ?: mint
+}
+
+val LocalKasKuTheme = staticCompositionLocalOf { DaftarTema.mint }
+
+val CurrentInk: Color @Composable get() = LocalKasKuTheme.current.ink
+val CurrentLime: Color @Composable get() = LocalKasKuTheme.current.lime
+val CurrentHijau: Color @Composable get() = LocalKasKuTheme.current.hijau
+val CurrentLatar: Color @Composable get() = LocalKasKuTheme.current.latar
 
 fun getAvatarBgColor(warna: String): Color = when (warna) {
     "Hijau" -> Hijau
@@ -56,23 +86,28 @@ fun getAvatarFgColor(warna: String): Color = when (warna) {
 }
 
 @Composable
-fun KasKuTheme(content: @Composable () -> Unit) {
-    MaterialTheme(
-        colorScheme = lightColorScheme(
-            primary = Ink, onPrimary = Lime,
-            background = Latar, onBackground = Ink,
-            surface = Color.White, onSurface = Ink
-        ),
-        content = content
-    )
+fun KasKuTheme(namaTema: String = "Mint", content: @Composable () -> Unit) {
+    val tema = remember(namaTema) { DaftarTema.get(namaTema) }
+    CompositionLocalProvider(LocalKasKuTheme provides tema) {
+        MaterialTheme(
+            colorScheme = lightColorScheme(
+                primary = tema.ink, onPrimary = tema.lime,
+                background = tema.latar, onBackground = if (tema.isDarkLatar) Color.White else tema.ink,
+                surface = if (tema.isDarkLatar) Color(0xFF18181B) else Color.White,
+                onSurface = if (tema.isDarkLatar) Color.White else tema.ink
+            ),
+            content = content
+        )
+    }
 }
 
 @Composable
 fun Kartu(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    val isDark = LocalKasKuTheme.current.isDarkLatar
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(24.dp),
-        color = Color.White,
+        color = if (isDark) Color(0xFF18181B) else Color.White,
         shadowElevation = 3.dp
     ) { Column(Modifier.padding(16.dp), content = content) }
 }
@@ -111,7 +146,7 @@ fun BarisKategori(k: String, terpakai: Long, batas: Long, onClick: (() -> Unit)?
         Modifier.fillMaxWidth().then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        ChipIkon(ikonKategori(k), if (warn) AmberMuda else HijauMuda, if (warn) Amber else Hijau)
+        ChipIkon(ikonKategori(k), if (warn) AmberMuda else HijauMuda, if (warn) Amber else CurrentHijau)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -119,21 +154,22 @@ fun BarisKategori(k: String, terpakai: Long, batas: Long, onClick: (() -> Unit)?
                 Text("${rpSingkat(terpakai)} / ${rpSingkat(batas)}", fontSize = 13.sp, color = Abu)
             }
             Spacer(Modifier.height(7.dp))
-            Progres(p, if (warn) Amber else Hijau)
+            Progres(p, if (warn) Amber else CurrentHijau)
         }
     }
 }
 
 @Composable
 fun PilihChip(teks: String, aktif: Boolean, onClick: () -> Unit) {
+    val isDark = LocalKasKuTheme.current.isDarkLatar
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(22.dp),
-        color = if (aktif) Ink else Color.White,
+        color = if (aktif) CurrentInk else if (isDark) Color(0xFF27272A) else Color.White,
         shadowElevation = if (aktif) 0.dp else 2.dp
     ) {
         Box(Modifier.heightIn(min = 44.dp).padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
-            Text(teks, color = if (aktif) Lime else Ink, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
+            Text(teks, color = if (aktif) CurrentLime else if (isDark) Color.White else CurrentInk, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
         }
     }
 }
@@ -155,7 +191,7 @@ fun TombolUtama(teks: String, enabled: Boolean = true, onClick: () -> Unit) {
         modifier = Modifier.fillMaxWidth().height(56.dp),
         shape = RoundedCornerShape(18.dp),
         colors = ButtonDefaults.buttonColors(
-            containerColor = Ink, contentColor = Lime,
+            containerColor = CurrentInk, contentColor = CurrentLime,
             disabledContainerColor = Color(0xFF9AA59E), disabledContentColor = Color.White
         )
     ) { Text(teks, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp) }
@@ -167,6 +203,7 @@ fun KolomTeks(
     keyboard: KeyboardType = KeyboardType.Text, password: Boolean = false,
     modifier: Modifier = Modifier
 ) {
+    val isDark = LocalKasKuTheme.current.isDarkLatar
     TextField(
         value = nilai, onValueChange = onChange,
         label = { Text(label) }, singleLine = true,
@@ -174,7 +211,8 @@ fun KolomTeks(
         keyboardOptions = KeyboardOptions(keyboardType = keyboard),
         visualTransformation = if (password) PasswordVisualTransformation() else VisualTransformation.None,
         colors = TextFieldDefaults.colors(
-            focusedContainerColor = Color.White, unfocusedContainerColor = Color.White,
+            focusedContainerColor = if (isDark) Color(0xFF27272A) else Color.White,
+            unfocusedContainerColor = if (isDark) Color(0xFF27272A) else Color.White,
             focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent
         ),
         modifier = modifier.fillMaxWidth().shadow(3.dp, RoundedCornerShape(16.dp))
@@ -219,7 +257,7 @@ fun NavMengambang(route: String?, onNav: (String) -> Unit, onTambah: () -> Unit,
     )
     Surface(
         modifier = modifier.padding(16.dp).fillMaxWidth().height(68.dp),
-        shape = RoundedCornerShape(34.dp), color = Ink
+        shape = RoundedCornerShape(34.dp), color = CurrentInk
     ) {
         Row(
             Modifier.padding(horizontal = 10.dp),
@@ -228,22 +266,22 @@ fun NavMengambang(route: String?, onNav: (String) -> Unit, onTambah: () -> Unit,
         ) {
             tab.forEach { t ->
                 if (t == null) {
-                    Surface(onClick = onTambah, shape = CircleShape, color = Lime, modifier = Modifier.size(52.dp)) {
+                    Surface(onClick = onTambah, shape = CircleShape, color = CurrentLime, modifier = Modifier.size(52.dp)) {
                         Box(contentAlignment = Alignment.Center) {
-                            Icon(Icons.Outlined.Add, "Tambah transaksi", tint = Ink)
+                            Icon(Icons.Outlined.Add, "Tambah transaksi", tint = CurrentInk)
                         }
                     }
                 } else {
                     val (r, l, i) = t
                     if (r == route) {
-                        Surface(onClick = { onNav(r) }, shape = RoundedCornerShape(22.dp), color = Lime) {
+                        Surface(onClick = { onNav(r) }, shape = RoundedCornerShape(22.dp), color = CurrentLime) {
                             Row(
                                 Modifier.height(44.dp).padding(horizontal = 14.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Icon(i, l, tint = Ink, modifier = Modifier.size(20.dp))
+                                Icon(i, l, tint = CurrentInk, modifier = Modifier.size(20.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text(l, color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
+                                Text(l, color = CurrentInk, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
                             }
                         }
                     } else {

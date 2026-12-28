@@ -28,8 +28,17 @@ class KasViewModel(app: Application) : AndroidViewModel(app) {
     private val _isDataReady = MutableStateFlow(false)
     val isDataReady = _isDataReady.asStateFlow()
 
+    private val _temaAplikasi = MutableStateFlow(prefs.temaAplikasi)
+    val temaAplikasi = _temaAplikasi.asStateFlow()
+
+    fun ubahTema(namaTema: String) {
+        prefs.temaAplikasi = namaTema
+        _temaAplikasi.value = namaTema
+    }
+
     fun refreshUser() {
         _currentUser.value = prefs.email
+        _temaAplikasi.value = prefs.temaAplikasi
     }
 
     val transaksi = _currentUser.flatMapLatest { email ->

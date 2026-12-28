@@ -9,6 +9,8 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.kasku.app.notif.Notif
 import com.kasku.app.ui.KasKuTheme
@@ -19,8 +21,9 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         Notif.buatChannel(this)
         setContent {
-            KasKuTheme {
-                val vm: KasViewModel = viewModel()
+            val vm: KasViewModel = viewModel()
+            val tema by vm.temaAplikasi.collectAsStateWithLifecycle()
+            KasKuTheme(namaTema = tema) {
                 val izin = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
                 LaunchedEffect(Unit) {
                     if (Build.VERSION.SDK_INT >= 33) izin.launch(Manifest.permission.POST_NOTIFICATIONS)

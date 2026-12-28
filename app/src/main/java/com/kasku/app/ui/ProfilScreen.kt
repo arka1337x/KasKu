@@ -20,6 +20,7 @@ import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Savings
 import androidx.compose.material.icons.outlined.Search
@@ -65,6 +66,10 @@ fun ProfilScreen(vm: KasViewModel, onKeluar: () -> Unit) {
     var dialogRekapCatatan by remember { mutableStateOf(false) }
     var dialogDiagramKeuangan by remember { mutableStateOf(false) }
     var dialogPanduan by remember { mutableStateOf(false) }
+    var dialogEditTema by remember { mutableStateOf(false) }
+
+    val temaAktif by vm.temaAplikasi.collectAsStateWithLifecycle()
+    val temaData = remember(temaAktif) { DaftarTema.get(temaAktif) }
 
     var filterRekap by remember { mutableStateOf("Bulan Ini") }
     val rRekap = remember(trx, filterRekap) {
@@ -202,6 +207,7 @@ fun ProfilScreen(vm: KasViewModel, onKeluar: () -> Unit) {
         // Menu Profil
         Kartu {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                BarisMenu(Icons.Outlined.Palette, "Tema Aplikasi 🎨", temaData.nama) { dialogEditTema = true }
                 BarisMenu(Icons.AutoMirrored.Outlined.ReceiptLong, "Rekap Catatan Transaksi", "${trx.size} catatan") { dialogRekapCatatan = true }
                 BarisMenu(Icons.AutoMirrored.Outlined.HelpOutline, "Panduan & Petunjuk Fitur", "") { dialogPanduan = true }
                 BarisMenu(Icons.Outlined.Person, "Edit Profil", "Nama & Bio") { dialogEditProfil = true }
@@ -237,6 +243,17 @@ fun ProfilScreen(vm: KasViewModel, onKeluar: () -> Unit) {
     if (dialogPanduan) {
         PanduanDialog(
             onSelesai = { dialogPanduan = false }
+        )
+    }
+
+    // Dialog Edit Tema Aplikasi
+    if (dialogEditTema) {
+        DialogEditTema(
+            temaAktif = temaAktif,
+            onPilihTema = { id ->
+                vm.ubahTema(id)
+            },
+            onTutup = { dialogEditTema = false }
         )
     }
 
@@ -794,6 +811,63 @@ private fun DialogEditJadwalKiriman(
         },
         dismissButton = {
             TextButton(onClick = onBatal) { Text("Batal") }
+        }
+    )
+}
+
+@Composable
+private fun DialogEditTema(
+    temaAktif: String,
+    onPilihTema: (String) -> Unit,
+    onTutup: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onTutup,
+        title = { Text("Pilih Tema Aplikasi 🎨", fontWeight = FontWeight.Bold) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                Text("Pilih warna tema KasKu sesuai selera kamu:", fontSize = 12.sp, color = Abu)
+                Spacer(Modifier.height(4.dp))
+                DaftarTema.semua.forEach { tema ->
+                    val isSelected = tema.id == temaAktif
+                    Surface(
+                        onClick = { onPilihTema(tema.id) },
+                        shape = RoundedCornerShape(18.dp),
+                        color = if (isSelected) tema.ink else Color(0xFFF3F4EF),
+                        shadowElevation = if (isSelected) 4.dp else 0.dp,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            Modifier.padding(14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Row(horizontalArrangement = Arrangement.spacedBy((-6).dp)) {
+                                    Box(Modifier.size(22.dp).clip(CircleShape).background(tema.ink))
+                                    Box(Modifier.size(22.dp).clip(CircleShape).background(tema.lime))
+                                    Box(Modifier.size(22.dp).clip(CircleShape).background(tema.hijau))
+                                }
+                                Spacer(Modifier.width(12.dp))
+                                Text(
+                                    tema.nama,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 14.sp,
+                                    color = if (isSelected) tema.lime else CurrentInk
+                                )
+                            }
+                            if (isSelected) {
+                                Text("Aktif ✓", fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = tema.lime)
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onTutup) {
+                Text("Selesai", fontWeight = FontWeight.Bold)
+            }
         }
     )
 }

@@ -24,12 +24,14 @@
 ## ✨ Fitur Utama
 
 - 🎬 **Animated Splash Screen & Hardware Acceleration**: Animasi pembuka video resolusi tinggi berbasis `TextureView` & `MediaPlayer` dengan transisi *crossfade* 60/120 FPS tanpa kilatan layar putih (*no white flash*).
+- 🎨 **Kustomisasi Tema Aplikasi (Dynamic Color Palette)**: Pilihan 5 tema warna visual yang estetik (**Fresh Mint 🍃**, **Biru Samudra 🌊**, **Ungu Malam 💜**, **Warm Sunset 🌅**, dan **Cyber Dark 🌙**) yang dapat diubah secara langsung dari menu Profil.
 - 📊 **Dashboard Keuangan Komprehensif**: Pantau total saldo, ringkasan pemasukan, dan pengeluaran secara real-time dengan visualisasi yang intuitif.
 - 💳 **Kategori Saldo Akun (Tunai, Mobile Banking, E-Wallet)**: Kelola dan pantau rincian saldo berdasarkan tempat penyimpanan uang (Tunai, M-Banking, dan E-Wallet) saat melakukan *Top Up* atau pencatatan pengeluaran.
+- 📶 **Kategori Pengeluaran Lengkap (Termasuk Kuota & Pulsa)**: Kategori khusus untuk mencatat pengeluaran paket data internet & pulsa bulanan.
 - 🔄 **Transfer Saldo Antar Akun & Reset Saldo**: Kirim saldo antar dompet (tarik tunai ATM / transfer e-wallet) atau sesuaikan saldo dompet per akun secara presisi.
 - 📈 **Fitur Rekap Keuangan Fleksibel**: Lihat rekapitulasi keuangan (pemasukan, pengeluaran, dan sisa saldo) berdasarkan **Hari Ini**, **Minggu Ini**, dan **Bulan Ini** langsung dari halaman Profil.
 - 💸 **Pencatatan Transaksi Cepat**: Catat pemasukan, pengeluaran, atau lakukan *Top Up* / isi saldo dompet dalam hitungan detik.
-- 🎯 **Manajemen Anggaran & Alert 80%**: Tetapkan batas anggaran per kategori (makanan, kos, transport, dll.). Aplikasi akan memberikan peringatan otomatis saat pengeluaran mendekati atau mencapai **80%** dari batas anggaran.
+- 🎯 **Manajemen Anggaran & Alert 80%**: Tetapkan batas anggaran per kategori (makanan, kos, transport, kuota, dll.). Aplikasi akan memberikan peringatan otomatis saat pengeluaran mendekati atau mencapai **80%** dari batas anggaran.
 - ⏰ **Pengingat Pintar (Smart Reminders)**: Jadwal notifikasi otomatis menggunakan `Notif` & Kotlin Coroutines. Tetap aktif di latar belakang, dilengkapi **auto-initialization** saat startup & **BootReceiver** agar notifikasi tetap berjalan otomatis setelah HP direstart.
 - 💡 **Interactive Spotlight Tour (`PanduanDialog`)**: Efek sorotan *canvas cutout* transparan yang memandu pengguna baru memahami setiap fitur dengan interaktif.
 - 🔐 **Manajemen Profil & Database Terisolasi**: Sistem login & registrasi dengan nama lengkap pengguna, avatar kustom, serta database Room terisolasi per email (`kasku_<email>.db`).
@@ -71,12 +73,12 @@ com.kasku.app/
 │   ├── HomeScreen.kt       # Dashboard utama & ringkasan saldo akun
 │   ├── AnggaranScreen.kt   # Pengaturan & monitoring budget
 │   ├── PengingatScreen.kt  # Pengaturan jadwal notifikasi
-│   ├── ProfilScreen.kt     # Halaman profil, target tabungan & rekap keuangan
+│   ├── ProfilScreen.kt     # Halaman profil, kustomisasi tema, target tabungan & rekap keuangan
 │   ├── PanduanDialog.kt    # Interactive Spotlight Tour (Spotlight canvas cutout)
 │   ├── LoginScreen.kt      # Autentikasi lokal
 │   ├── RegisterScreen.kt   # Pendaftaran akun
 │   ├── FormScreens.kt      # Form Tambah Transaksi, Isi Saldo, & Transfer Saldo
-│   └── Components.kt       # Komponen UI reusable (M3)
+│   └── Components.kt       # Komponen UI reusable & Dynamic Theme System (M3)
 │
 ├── KasViewModel.kt     # ViewModel utama (State management, Coroutines & business logic)
 ├── KasKuApp.kt         # Entry point Jetpack Compose & Navigation Host

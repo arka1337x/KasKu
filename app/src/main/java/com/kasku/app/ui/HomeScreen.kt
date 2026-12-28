@@ -63,13 +63,13 @@ fun HomeScreen(vm: KasViewModel, onIsiSaldo: () -> Unit) {
         }
         Spacer(Modifier.height(16.dp))
 
-        Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp), color = Ink) {
+        Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp), color = CurrentInk) {
             Column(Modifier.padding(20.dp)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text("Sisa uang bulan ini", color = Color(0xFFB9C6BF), fontSize = 13.sp, modifier = Modifier.weight(1f))
                     Button(
                         onClick = onIsiSaldo,
-                        colors = ButtonDefaults.buttonColors(containerColor = Lime, contentColor = Ink),
+                        colors = ButtonDefaults.buttonColors(containerColor = CurrentLime, contentColor = CurrentInk),
                         modifier = Modifier.height(44.dp)
                     ) {
                         Icon(Icons.Outlined.Add, null, Modifier.size(16.dp))
@@ -79,7 +79,7 @@ fun HomeScreen(vm: KasViewModel, onIsiSaldo: () -> Unit) {
                 }
                 Text(rp(r.sisa), color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.ExtraBold)
                 Spacer(Modifier.height(10.dp))
-                Progres(if (r.masuk > 0) r.keluar.toFloat() / r.masuk else 0f, Lime, Color(0xFF2A3C34))
+                Progres(if (r.masuk > 0) r.keluar.toFloat() / r.masuk else 0f, CurrentLime, Color(0xFF2A3C34))
                 Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     MiniStat("Masuk", rp(r.masuk), Modifier.weight(1f))

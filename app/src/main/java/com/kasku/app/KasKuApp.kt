@@ -17,9 +17,9 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.kasku.app.ui.AnggaranScreen
+import com.kasku.app.ui.CurrentLatar
 import com.kasku.app.ui.HomeScreen
 import com.kasku.app.ui.IsiSaldoScreen
-import com.kasku.app.ui.Latar
 import com.kasku.app.ui.LoginScreen
 import com.kasku.app.ui.NavMengambang
 import com.kasku.app.ui.PengingatScreen
@@ -37,7 +37,7 @@ fun KasKuApp(vm: KasViewModel) {
     val isReady by vm.isDataReady.collectAsStateWithLifecycle()
     var showSplash by remember { mutableStateOf(true) }
 
-    Box(Modifier.fillMaxSize().background(Latar)) {
+    Box(Modifier.fillMaxSize().background(CurrentLatar)) {
         NavHost(
             navController = nav,
             startDestination = if (vm.prefs.sudahLogin) "home" else "login",
