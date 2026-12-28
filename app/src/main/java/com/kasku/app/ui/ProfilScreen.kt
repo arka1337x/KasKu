@@ -22,7 +22,6 @@ import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Palette
-import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Savings
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.*
@@ -212,7 +211,6 @@ fun ProfilScreen(vm: KasViewModel, onKeluar: () -> Unit) {
                 BarisMenu(Icons.Outlined.Palette, "Tema Aplikasi", temaData.nama) { dialogEditTema = true }
                 BarisMenu(Icons.AutoMirrored.Outlined.ReceiptLong, "Rekap Catatan Transaksi", "${trx.size} catatan") { dialogRekapCatatan = true }
                 BarisMenu(Icons.AutoMirrored.Outlined.HelpOutline, "Panduan & Petunjuk Fitur", "") { dialogPanduan = true }
-                BarisMenu(Icons.Outlined.Person, "Edit Profil", "Nama & Bio") { dialogEditProfil = true }
                 BarisMenu(Icons.Outlined.Savings, "Target Tabungan", targetNama) { dialogEditTarget = true }
                 val hariNama = listOf("", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu")
                 val subJadwal = if (tipeKiriman == "mingguan") {
