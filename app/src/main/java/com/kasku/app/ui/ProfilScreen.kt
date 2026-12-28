@@ -19,6 +19,7 @@ import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Person
@@ -67,6 +68,7 @@ fun ProfilScreen(vm: KasViewModel, onKeluar: () -> Unit) {
     var dialogDiagramKeuangan by remember { mutableStateOf(false) }
     var dialogPanduan by remember { mutableStateOf(false) }
     var dialogEditTema by remember { mutableStateOf(false) }
+    var dialogDeveloper by remember { mutableStateOf(false) }
 
     val temaAktif by vm.temaAplikasi.collectAsStateWithLifecycle()
     val temaData = remember(temaAktif) { DaftarTema.get(temaAktif) }
@@ -219,6 +221,7 @@ fun ProfilScreen(vm: KasViewModel, onKeluar: () -> Unit) {
                     "Setiap tanggal $tgl"
                 }
                 BarisMenu(Icons.Outlined.CalendarMonth, "Jadwal Kiriman", subJadwal) { dialogEditTanggal = true }
+                BarisMenu(Icons.Outlined.Code, "Developer Aplikasi", "ArkaDev") { dialogDeveloper = true }
                 BarisMenu(Icons.AutoMirrored.Outlined.Logout, "Keluar", "") {
                     vm.prefs.sudahLogin = false
                     vm.prefs.email = ""
@@ -228,7 +231,14 @@ fun ProfilScreen(vm: KasViewModel, onKeluar: () -> Unit) {
             }
         }
 
+        Spacer(Modifier.height(20.dp))
+        Text("KasKu v1.0.0 • Developed by ArkaDev", fontSize = 12.sp, color = CurrentTextSecondary, fontWeight = FontWeight.Medium)
         Spacer(Modifier.height(110.dp))
+    }
+
+    // Dialog Developer Info
+    if (dialogDeveloper) {
+        DialogDeveloper(onTutup = { dialogDeveloper = false })
     }
 
     // Dialog Diagram Keuangan
@@ -909,6 +919,46 @@ private fun DialogEditTema(
         confirmButton = {
             TextButton(onClick = onTutup) {
                 Text("Selesai", fontWeight = FontWeight.Bold)
+            }
+        }
+    )
+}
+
+@Composable
+private fun DialogDeveloper(onTutup: () -> Unit) {
+    val isDark = LocalKasKuTheme.current.isDarkLatar
+    AlertDialog(
+        onDismissRequest = onTutup,
+        title = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Outlined.Code, contentDescription = null, tint = CurrentLime, modifier = Modifier.size(24.dp))
+                Spacer(Modifier.width(8.dp))
+                Text("Developer Aplikasi", fontWeight = FontWeight.ExtraBold, color = CurrentTextPrimary)
+            }
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    "KasKu dikembangkan dengan penuh dedikasi untuk membantu pengelolaan keuangan harian kamu.",
+                    fontSize = 13.sp,
+                    color = CurrentTextSecondary
+                )
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = if (isDark) Color(0xFF27272A) else CurrentHijauMuda,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("👨‍💻 Developer: ArkaDev", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = CurrentTextPrimary)
+                        Text("📱 Aplikasi: KasKu (Catatan Keuangan)", fontSize = 12.sp, color = CurrentTextSecondary)
+                        Text("⚡ Versi: 1.0.0", fontSize = 12.sp, color = CurrentTextSecondary)
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onTutup) {
+                Text("Tutup", fontWeight = FontWeight.Bold, color = CurrentLime)
             }
         }
     )
