@@ -367,11 +367,11 @@ private fun DialogDiagramKeuangan(
         title = {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Column {
-                    Text("Diagram Keuangan", fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
-                    Text("Visualisasi pengeluaran & grafik", fontSize = 12.sp, color = Abu)
+                    Text("Diagram Keuangan", fontWeight = FontWeight.ExtraBold, fontSize = 20.sp, color = CurrentTextPrimary)
+                    Text("Visualisasi pengeluaran & grafik", fontSize = 12.sp, color = CurrentTextSecondary)
                 }
                 IconButton(onClick = onTutup) {
-                    Icon(Icons.Outlined.Close, "Tutup")
+                    Icon(Icons.Outlined.Close, "Tutup", tint = CurrentTextPrimary)
                 }
             }
         },
@@ -393,9 +393,10 @@ private fun DialogDiagramKeuangan(
                         Modifier.fillMaxWidth(),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Text("Proporsi Pengeluaran", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        Text("Proporsi Pengeluaran", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = CurrentTextPrimary)
                         Spacer(Modifier.height(16.dp))
 
+                        val isDarkChart = LocalKasKuTheme.current.isDarkLatar
                         Box(contentAlignment = Alignment.Center, modifier = Modifier.size(170.dp)) {
                             Canvas(modifier = Modifier.size(160.dp)) {
                                 var startAngle = -90f
@@ -414,7 +415,7 @@ private fun DialogDiagramKeuangan(
                                     }
                                 } else {
                                     drawArc(
-                                        color = Color(0xFFE9ECE7),
+                                        color = if (isDarkChart) Color(0xFF27272A) else Color(0xFFE9ECE7),
                                         startAngle = 0f,
                                         sweepAngle = 360f,
                                         useCenter = false,
@@ -424,12 +425,12 @@ private fun DialogDiagramKeuangan(
                             }
 
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text("Pengeluaran", fontSize = 11.sp, color = Abu)
+                                Text("Pengeluaran", fontSize = 11.sp, color = CurrentTextSecondary)
                                 Text(
                                     rpSingkat(totalKeluar),
                                     fontSize = 18.sp,
                                     fontWeight = FontWeight.ExtraBold,
-                                    color = Ink
+                                    color = CurrentTextPrimary
                                 )
                             }
                         }
@@ -440,11 +441,11 @@ private fun DialogDiagramKeuangan(
 
                 // Rincian Kategori Chart
                 Kartu {
-                    Text("Detail Pengeluaran per Kategori", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    Text("Detail Pengeluaran per Kategori", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = CurrentTextPrimary)
                     Spacer(Modifier.height(12.dp))
 
                     if (kategoriBreakdown.isEmpty()) {
-                        Text("Belum ada pengeluaran pada periode ini.", fontSize = 12.sp, color = Abu)
+                        Text("Belum ada pengeluaran pada periode ini.", fontSize = 12.sp, color = CurrentTextSecondary)
                     } else {
                         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             kategoriBreakdown.forEach { (cat, amount) ->
@@ -461,9 +462,9 @@ private fun DialogDiagramKeuangan(
                                                 Modifier.size(10.dp).clip(CircleShape).background(warnaKategori(cat))
                                             )
                                             Spacer(Modifier.width(8.dp))
-                                            Text(cat, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                            Text(cat, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = CurrentTextPrimary)
                                         }
-                                        Text("${rp(amount)} ($persenTeks%)", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                                        Text("${rp(amount)} ($persenTeks%)", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = CurrentTextPrimary)
                                     }
                                     Spacer(Modifier.height(6.dp))
                                     Progres(persen, warnaKategori(cat))
@@ -475,7 +476,7 @@ private fun DialogDiagramKeuangan(
 
                 // Comparison Bar Chart (Masuk vs Keluar)
                 Kartu {
-                    Text("Perbandingan Masuk vs Keluar", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    Text("Perbandingan Masuk vs Keluar", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = CurrentTextPrimary)
                     Spacer(Modifier.height(12.dp))
 
                     val maxVal = maxOf(totalMasuk, totalKeluar).coerceAtLeast(1L).toFloat()
@@ -754,16 +755,21 @@ private fun Stat(v: String, l: String, modifier: Modifier) {
 
 @Composable
 private fun BarisMenu(ikon: ImageVector, judul: String, nilai: String, onClick: () -> Unit) {
+    val isDark = LocalKasKuTheme.current.isDarkLatar
     Row(
         Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable(onClick = onClick),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        ChipIkon(ikon, Color(0xFFE9ECE7), Color(0xFF3F4A44))
+        ChipIkon(
+            ikon,
+            if (isDark) Color(0xFF27272A) else CurrentHijauMuda,
+            if (isDark) CurrentLime else CurrentHijau
+        )
         Spacer(Modifier.width(12.dp))
-        Text(judul, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.weight(1f))
-        if (nilai.isNotEmpty()) Text(nilai, fontSize = 13.sp, color = Abu)
+        Text(judul, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = CurrentTextPrimary, modifier = Modifier.weight(1f))
+        if (nilai.isNotEmpty()) Text(nilai, fontSize = 13.sp, color = CurrentTextSecondary)
         Spacer(Modifier.width(4.dp))
-        Icon(Icons.Outlined.ChevronRight, null, tint = Abu)
+        Icon(Icons.Outlined.ChevronRight, null, tint = CurrentTextSecondary)
     }
 }
 
