@@ -55,8 +55,8 @@ data class TemaData(
 )
 
 object DaftarTema {
-    val mint = TemaData("Mint", "Fresh Mint 🍃 (Default)", Color(0xFF0E1F19), Color(0xFFC8F169), Color(0xFF0F7B5F), Color(0xFFF3F4EF))
-    val dark = TemaData("Dark", "Cyber Dark 🌙 (Tambahan)", Color(0xFF18181B), Color(0xFF22C55E), Color(0xFF16A34A), Color(0xFF09090B), isDarkLatar = true)
+    val mint = TemaData("Mint", "Fresh Mint (Default)", Color(0xFF0E1F19), Color(0xFFC8F169), Color(0xFF0F7B5F), Color(0xFFF3F4EF))
+    val dark = TemaData("Dark", "Cyber Dark (Tambahan)", Color(0xFF18181B), Color(0xFF22C55E), Color(0xFF16A34A), Color(0xFF09090B), isDarkLatar = true)
 
     val semua = listOf(mint, dark)
 

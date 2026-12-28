@@ -197,7 +197,7 @@ fun ProfilScreen(vm: KasViewModel, onKeluar: () -> Unit) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Lihat Diagram & Grafik 📊", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = CurrentHijau)
+                Text("Lihat Diagram & Grafik", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = CurrentHijau)
                 Icon(Icons.Outlined.ChevronRight, null, tint = CurrentHijau, modifier = Modifier.size(18.dp))
             }
         }
@@ -207,7 +207,7 @@ fun ProfilScreen(vm: KasViewModel, onKeluar: () -> Unit) {
         // Menu Profil
         Kartu {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                BarisMenu(Icons.Outlined.Palette, "Tema Aplikasi 🎨", temaData.nama) { dialogEditTema = true }
+                BarisMenu(Icons.Outlined.Palette, "Tema Aplikasi", temaData.nama) { dialogEditTema = true }
                 BarisMenu(Icons.AutoMirrored.Outlined.ReceiptLong, "Rekap Catatan Transaksi", "${trx.size} catatan") { dialogRekapCatatan = true }
                 BarisMenu(Icons.AutoMirrored.Outlined.HelpOutline, "Panduan & Petunjuk Fitur", "") { dialogPanduan = true }
                 BarisMenu(Icons.Outlined.Person, "Edit Profil", "Nama & Bio") { dialogEditProfil = true }
@@ -830,10 +830,10 @@ private fun DialogEditTema(
 ) {
     AlertDialog(
         onDismissRequest = onTutup,
-        title = { Text("Pilih Tema Aplikasi 🎨", fontWeight = FontWeight.Bold) },
+        title = { Text("Pilih Tema Aplikasi", fontWeight = FontWeight.Bold, color = CurrentTextPrimary) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                Text("Pilih warna tema KasKu sesuai selera kamu:", fontSize = 12.sp, color = Abu)
+                Text("Pilih warna tema KasKu sesuai selera kamu:", fontSize = 12.sp, color = CurrentTextSecondary)
                 Spacer(Modifier.height(4.dp))
                 DaftarTema.semua.forEach { tema ->
                     val isSelected = tema.id == temaAktif
@@ -845,26 +845,57 @@ private fun DialogEditTema(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(
-                            Modifier.padding(14.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 14.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.weight(1f)
+                            ) {
                                 Row(horizontalArrangement = Arrangement.spacedBy((-6).dp)) {
-                                    Box(Modifier.size(22.dp).clip(CircleShape).background(tema.ink))
-                                    Box(Modifier.size(22.dp).clip(CircleShape).background(tema.lime))
-                                    Box(Modifier.size(22.dp).clip(CircleShape).background(tema.hijau))
+                                    Box(
+                                        Modifier
+                                            .size(20.dp)
+                                            .clip(CircleShape)
+                                            .background(tema.ink)
+                                            .border(1.dp, Color.White.copy(alpha = 0.5f), CircleShape)
+                                    )
+                                    Box(
+                                        Modifier
+                                            .size(20.dp)
+                                            .clip(CircleShape)
+                                            .background(tema.lime)
+                                            .border(1.dp, Color.White.copy(alpha = 0.5f), CircleShape)
+                                    )
+                                    Box(
+                                        Modifier
+                                            .size(20.dp)
+                                            .clip(CircleShape)
+                                            .background(tema.hijau)
+                                            .border(1.dp, Color.White.copy(alpha = 0.5f), CircleShape)
+                                    )
                                 }
-                                Spacer(Modifier.width(12.dp))
+                                Spacer(Modifier.width(10.dp))
                                 Text(
                                     tema.nama,
                                     fontWeight = FontWeight.Bold,
-                                    fontSize = 14.sp,
-                                    color = if (isSelected) tema.lime else CurrentInk
+                                    fontSize = 13.sp,
+                                    color = if (isSelected) tema.lime else CurrentTextPrimary,
+                                    maxLines = 1
                                 )
                             }
                             if (isSelected) {
-                                Text("Aktif ✓", fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = tema.lime)
+                                Spacer(Modifier.width(8.dp))
+                                Text(
+                                    "Aktif",
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = tema.lime,
+                                    maxLines = 1
+                                )
                             }
                         }
                     }
