@@ -54,13 +54,10 @@ data class TemaData(
 )
 
 object DaftarTema {
-    val mint = TemaData("Mint", "Fresh Mint 🍃", Color(0xFF0E1F19), Color(0xFFC8F169), Color(0xFF0F7B5F), Color(0xFFF3F4EF))
-    val ocean = TemaData("Ocean", "Biru Samudra 🌊", Color(0xFF0F172A), Color(0xFF38BDF8), Color(0xFF0284C7), Color(0xFFF0F6FF))
-    val purple = TemaData("Purple", "Ungu Malam 💜", Color(0xFF1E1B4B), Color(0xFFE879F9), Color(0xFF9333EA), Color(0xFFF7F0FF))
-    val sunset = TemaData("Sunset", "Warm Sunset 🌅", Color(0xFF1C1917), Color(0xFFF59E0B), Color(0xFFD97706), Color(0xFFFFFBEB))
-    val dark = TemaData("Dark", "Cyber Dark 🌙", Color(0xFF18181B), Color(0xFF22C55E), Color(0xFF16A34A), Color(0xFF09090B), isDarkLatar = true)
+    val mint = TemaData("Mint", "Fresh Mint 🍃 (Default)", Color(0xFF0E1F19), Color(0xFFC8F169), Color(0xFF0F7B5F), Color(0xFFF3F4EF))
+    val dark = TemaData("Dark", "Cyber Dark 🌙 (Tambahan)", Color(0xFF18181B), Color(0xFF22C55E), Color(0xFF16A34A), Color(0xFF09090B), isDarkLatar = true)
 
-    val semua = listOf(mint, ocean, purple, sunset, dark)
+    val semua = listOf(mint, dark)
 
     fun get(id: String): TemaData = semua.firstOrNull { it.id == id } ?: mint
 }
@@ -73,17 +70,19 @@ val CurrentHijau: Color @Composable get() = LocalKasKuTheme.current.hijau
 val CurrentLatar: Color @Composable get() = LocalKasKuTheme.current.latar
 val CurrentHijauMuda: Color @Composable get() = LocalKasKuTheme.current.hijau.copy(alpha = 0.15f)
 
+@Composable
 fun getAvatarBgColor(warna: String): Color = when (warna) {
-    "Hijau" -> Hijau
+    "Hijau" -> CurrentHijau
     "Biru" -> Biru
     "Amber" -> Amber
-    "Ink" -> Ink
-    else -> Lime
+    "Ink" -> CurrentInk
+    else -> CurrentLime
 }
 
+@Composable
 fun getAvatarFgColor(warna: String): Color = when (warna) {
     "Hijau", "Biru", "Amber", "Ink" -> Color.White
-    else -> Ink
+    else -> CurrentInk
 }
 
 @Composable
