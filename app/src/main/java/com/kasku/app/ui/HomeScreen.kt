@@ -152,9 +152,10 @@ private fun MiniStat(label: String, nilai: String, modifier: Modifier) {
 
 @Composable
 private fun MiniAkun(label: String, nilai: String, modifier: Modifier) {
-    Column(modifier.clip(RoundedCornerShape(14.dp)).background(Color(0xFFF3F4EF)).padding(8.dp, 8.dp)) {
+    val isDark = LocalKasKuTheme.current.isDarkLatar
+    Column(modifier.clip(RoundedCornerShape(14.dp)).background(if (isDark) Color(0xFF27272A) else Color(0xFFF3F4EF)).padding(8.dp, 8.dp)) {
         Text(label, color = Abu, fontSize = 10.sp, maxLines = 1)
-        Text(nilai, color = Ink, fontWeight = FontWeight.Bold, fontSize = 11.sp, maxLines = 1)
+        Text(nilai, color = CurrentInk, fontWeight = FontWeight.Bold, fontSize = 11.sp, maxLines = 1)
     }
 }
 
@@ -162,9 +163,12 @@ private fun MiniAkun(label: String, nilai: String, modifier: Modifier) {
 fun BarisTransaksi(t: Transaksi) {
     val masuk = t.tipe == Tipe.MASUK
     Row(verticalAlignment = Alignment.CenterVertically) {
-        if (masuk) ChipIkon(Icons.Outlined.AccountBalanceWallet, HijauMuda, Hijau)
-        else ChipIkon(ikonKategori(t.kategori), if (t.kategori == "Jajan & kopi") AmberMuda else HijauMuda,
-            if (t.kategori == "Jajan & kopi") Amber else Hijau)
+        if (masuk) ChipIkon(Icons.Outlined.AccountBalanceWallet, CurrentHijauMuda, CurrentHijau)
+        else ChipIkon(
+            ikonKategori(t.kategori),
+            if (t.kategori == "Jajan & kopi") AmberMuda else CurrentHijauMuda,
+            if (t.kategori == "Jajan & kopi") Amber else CurrentHijau
+        )
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(t.catatan.ifBlank { t.kategori }, fontWeight = FontWeight.Bold, fontSize = 14.sp)
@@ -172,7 +176,7 @@ fun BarisTransaksi(t: Transaksi) {
         }
         Text(
             (if (masuk) "+ " else "- ") + rp(t.jumlah),
-            fontWeight = FontWeight.Bold, fontSize = 14.sp, color = if (masuk) Hijau else Ink
+            fontWeight = FontWeight.Bold, fontSize = 14.sp, color = if (masuk) CurrentHijau else CurrentInk
         )
     }
 }

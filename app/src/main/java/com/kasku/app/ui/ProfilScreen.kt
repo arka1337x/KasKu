@@ -114,11 +114,11 @@ fun ProfilScreen(vm: KasViewModel, onKeluar: () -> Unit) {
                     .size(28.dp)
                     .align(Alignment.BottomEnd)
                     .clip(CircleShape)
-                    .background(Ink)
+                    .background(CurrentInk)
                     .border(2.dp, Color.White, CircleShape),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(Icons.Outlined.Edit, "Edit Profil", tint = Lime, modifier = Modifier.size(14.dp))
+                Icon(Icons.Outlined.Edit, "Edit Profil", tint = CurrentLime, modifier = Modifier.size(14.dp))
             }
         }
 
@@ -130,13 +130,13 @@ fun ProfilScreen(vm: KasViewModel, onKeluar: () -> Unit) {
             Spacer(Modifier.height(6.dp))
             Surface(
                 shape = RoundedCornerShape(12.dp),
-                color = HijauMuda,
+                color = CurrentHijauMuda,
                 modifier = Modifier.padding(horizontal = 16.dp)
             ) {
                 Text(
                     bio,
                     fontSize = 12.sp,
-                    color = Hijau,
+                    color = CurrentHijau,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
                 )
@@ -158,14 +158,14 @@ fun ProfilScreen(vm: KasViewModel, onKeluar: () -> Unit) {
         Kartu(Modifier.clickable { dialogEditTarget = true }) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Outlined.Savings, null, tint = Hijau, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Outlined.Savings, null, tint = CurrentHijau, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
                     Text("Target: $targetNama", fontWeight = FontWeight.Bold, fontSize = 13.sp)
                 }
                 Text("${rpSingkat(terkumpul)} / ${rpSingkat(targetNominal)}", fontSize = 13.sp, color = Abu)
             }
             Spacer(Modifier.height(10.dp))
-            Progres(if (targetNominal > 0) terkumpul.toFloat() / targetNominal else 0f, Hijau)
+            Progres(if (targetNominal > 0) terkumpul.toFloat() / targetNominal else 0f, CurrentHijau)
             Spacer(Modifier.height(4.dp))
             Text("Klik untuk ubah target tabungan", fontSize = 10.sp, color = Abu, modifier = Modifier.align(Alignment.End))
         }
@@ -189,7 +189,7 @@ fun ProfilScreen(vm: KasViewModel, onKeluar: () -> Unit) {
             Spacer(Modifier.height(8.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text("Sisa ($filterRekap)", fontSize = 13.sp, color = Abu)
-                Text(rp(rRekap.sisa), fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, color = if (rRekap.sisa >= 0) Hijau else Color.Red)
+                Text(rp(rRekap.sisa), fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, color = if (rRekap.sisa >= 0) CurrentHijau else Color.Red)
             }
             Spacer(Modifier.height(10.dp))
             Row(
@@ -197,8 +197,8 @@ fun ProfilScreen(vm: KasViewModel, onKeluar: () -> Unit) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Lihat Diagram & Grafik 📊", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Hijau)
-                Icon(Icons.Outlined.ChevronRight, null, tint = Hijau, modifier = Modifier.size(18.dp))
+                Text("Lihat Diagram & Grafik 📊", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = CurrentHijau)
+                Icon(Icons.Outlined.ChevronRight, null, tint = CurrentHijau, modifier = Modifier.size(18.dp))
             }
         }
 
@@ -485,11 +485,11 @@ private fun DialogDiagramKeuangan(
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Column {
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                Text("Pemasukan", fontSize = 12.sp, color = Hijau, fontWeight = FontWeight.Bold)
+                                Text("Pemasukan", fontSize = 12.sp, color = CurrentHijau, fontWeight = FontWeight.Bold)
                                 Text(rp(totalMasuk), fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
                             }
                             Spacer(Modifier.height(4.dp))
-                            Progres(ratioMasuk, Hijau)
+                            Progres(ratioMasuk, CurrentHijau)
                         }
 
                         Column {
@@ -578,15 +578,15 @@ private fun DialogRekapCatatan(
 
                 Surface(
                     shape = RoundedCornerShape(14.dp),
-                    color = HijauMuda,
+                    color = CurrentHijauMuda,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
                         Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text("Masuk: ${rp(totalMasuk)}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Hijau)
-                        Text("Keluar: ${rp(totalKeluar)}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Ink)
+                        Text("Masuk: ${rp(totalMasuk)}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = CurrentHijau)
+                        Text("Keluar: ${rp(totalKeluar)}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = CurrentInk)
                     }
                 }
 
@@ -624,9 +624,10 @@ private fun DialogRekapCatatan(
 
 @Composable
 private fun MiniStatRekap(label: String, nilai: String, modifier: Modifier) {
-    Column(modifier.clip(RoundedCornerShape(14.dp)).background(Color(0xFFF3F4EF)).padding(12.dp, 10.dp)) {
+    val isDark = LocalKasKuTheme.current.isDarkLatar
+    Column(modifier.clip(RoundedCornerShape(14.dp)).background(if (isDark) Color(0xFF27272A) else Color(0xFFF3F4EF)).padding(12.dp, 10.dp)) {
         Text(label, color = Abu, fontSize = 12.sp)
-        Text(nilai, color = Ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+        Text(nilai, color = CurrentInk, fontWeight = FontWeight.Bold, fontSize = 14.sp)
     }
 }
 

@@ -71,6 +71,7 @@ val CurrentInk: Color @Composable get() = LocalKasKuTheme.current.ink
 val CurrentLime: Color @Composable get() = LocalKasKuTheme.current.lime
 val CurrentHijau: Color @Composable get() = LocalKasKuTheme.current.hijau
 val CurrentLatar: Color @Composable get() = LocalKasKuTheme.current.latar
+val CurrentHijauMuda: Color @Composable get() = LocalKasKuTheme.current.hijau.copy(alpha = 0.15f)
 
 fun getAvatarBgColor(warna: String): Color = when (warna) {
     "Hijau" -> Hijau
@@ -146,7 +147,7 @@ fun BarisKategori(k: String, terpakai: Long, batas: Long, onClick: (() -> Unit)?
         Modifier.fillMaxWidth().then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        ChipIkon(ikonKategori(k), if (warn) AmberMuda else HijauMuda, if (warn) Amber else CurrentHijau)
+        ChipIkon(ikonKategori(k), if (warn) AmberMuda else CurrentHijauMuda, if (warn) Amber else CurrentHijau)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {

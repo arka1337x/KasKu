@@ -89,13 +89,15 @@ private fun hitungSisaWaktu(nowCal: Calendar, vm: KasViewModel, key: String): Pa
 @Composable
 fun PengingatScreen(vm: KasViewModel) {
     val ctx = LocalContext.current
-    val items = remember {
+    val hBg = CurrentHijauMuda
+    val hFg = CurrentHijau
+    val items = remember(hBg, hFg) {
         listOf(
-            ItemPengingat("harian", "Catat pengeluaran", "Setiap hari", Icons.Outlined.Notifications, HijauMuda, Hijau),
+            ItemPengingat("harian", "Catat pengeluaran", "Setiap hari", Icons.Outlined.Notifications, hBg, hFg),
             ItemPengingat("kos", "Bayar kos", "Tiap tanggal 5", Icons.Outlined.Home, BiruMuda, Biru),
             ItemPengingat("patungan", "Patungan wifi & listrik", "Tiap tanggal 10", Icons.Outlined.AccountBalanceWallet, Color(0xFFE9ECE7), Color(0xFF3F4A44)),
             ItemPengingat("batas", "Batas jajan", "Otomatis saat 80% tercapai", Icons.Outlined.Coffee, AmberMuda, Amber),
-            ItemPengingat("mingguan", "Ringkasan mingguan", "Mingguan", Icons.Outlined.CalendarMonth, HijauMuda, Hijau)
+            ItemPengingat("mingguan", "Ringkasan mingguan", "Mingguan", Icons.Outlined.CalendarMonth, hBg, hFg)
         )
     }
     val aktif = remember {
@@ -129,7 +131,7 @@ fun PengingatScreen(vm: KasViewModel) {
         Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)
     ) {
         Judul("Pengingat", "Biar nggak lupa dan nggak boros")
-        Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp), color = Ink) {
+        Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp), color = CurrentInk) {
             Column(Modifier.padding(20.dp)) {
                 Text("Hitung Mundur Notifikasi", color = Color(0xFFB9C6BF), fontSize = 13.sp)
                 Spacer(Modifier.height(6.dp))
@@ -139,11 +141,11 @@ fun PengingatScreen(vm: KasViewModel) {
                     Spacer(Modifier.height(4.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text("⏱️ Bunyi dalam ", color = Color(0xFFB9C6BF), fontSize = 13.sp)
-                        Text(sisa.second, color = Lime, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+                        Text(sisa.second, color = CurrentLime, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
                     }
                 } else {
                     Text("Pengingat nonaktif", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
-                    Text("Aktifkan saklar pengingat di bawah", color = Lime, fontSize = 13.sp)
+                    Text("Aktifkan saklar pengingat di bawah", color = CurrentLime, fontSize = 13.sp)
                 }
             }
         }
@@ -182,7 +184,7 @@ fun PengingatScreen(vm: KasViewModel) {
                             Text(it.judul, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                             Text(subText, fontSize = 12.sp, color = Abu)
                             if (sisaItem != null && aktif[it.key] == true) {
-                                Text("⏱️ Bunyi dlm ${sisaItem.second}", fontSize = 11.sp, color = Hijau, fontWeight = FontWeight.Bold)
+                                Text("⏱️ Bunyi dlm ${sisaItem.second}", fontSize = 11.sp, color = CurrentHijau, fontWeight = FontWeight.Bold)
                             }
                         }
                         Switch(
@@ -194,7 +196,7 @@ fun PengingatScreen(vm: KasViewModel) {
                                     if (v) Pengingat.aktifkan(ctx, it.key) else Pengingat.matikan(ctx, it.key)
                                 }
                             },
-                            colors = SwitchDefaults.colors(checkedTrackColor = Ink, checkedThumbColor = Lime)
+                            colors = SwitchDefaults.colors(checkedTrackColor = CurrentInk, checkedThumbColor = CurrentLime)
                         )
                     }
                 }

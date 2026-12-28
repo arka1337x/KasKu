@@ -40,16 +40,16 @@ fun RegisterScreen(vm: KasViewModel, onDaftarSukses: () -> Unit, onKeLogin: () -
             Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(bottomStart = 36.dp, bottomEnd = 36.dp))
-                .background(Ink)
+                .background(CurrentInk)
                 .padding(28.dp, 40.dp, 28.dp, 36.dp)
         ) {
             Box(
-                Modifier.size(48.dp).clip(RoundedCornerShape(14.dp)).background(Lime),
+                Modifier.size(48.dp).clip(RoundedCornerShape(14.dp)).background(CurrentLime),
                 contentAlignment = Alignment.Center
-            ) { Text("K", color = Ink, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold) }
+            ) { Text("K", color = CurrentInk, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold) }
             Spacer(Modifier.height(28.dp))
             Text("Buat Akun Baru,", color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 38.sp)
-            Text("Simpan di Perangkat.", color = Lime, fontSize = 34.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 38.sp)
+            Text("Simpan di Perangkat.", color = CurrentLime, fontSize = 34.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 38.sp)
             Spacer(Modifier.height(12.dp))
             Text("Data keuanganmu aman dan terisolasi di HP ini.", color = Color(0xFFB9C6BF), fontSize = 14.sp)
         }
@@ -90,7 +90,7 @@ fun RegisterScreen(vm: KasViewModel, onDaftarSukses: () -> Unit, onKeLogin: () -
             Row(Modifier.align(Alignment.CenterHorizontally)) {
                 Text("Sudah punya akun? ", color = Abu, fontSize = 14.sp)
                 Text(
-                    "Masuk di sini", color = Hijau, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp,
+                    "Masuk di sini", color = CurrentHijau, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp,
                     modifier = Modifier.clickable(onClick = onKeLogin)
                 )
             }

@@ -40,16 +40,16 @@ fun LoginScreen(vm: KasViewModel, onMasuk: () -> Unit, onKeDaftar: () -> Unit) {
             Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(bottomStart = 36.dp, bottomEnd = 36.dp))
-                .background(Ink)
+                .background(CurrentInk)
                 .padding(28.dp, 40.dp, 28.dp, 36.dp)
         ) {
             Box(
-                Modifier.size(48.dp).clip(RoundedCornerShape(14.dp)).background(Lime),
+                Modifier.size(48.dp).clip(RoundedCornerShape(14.dp)).background(CurrentLime),
                 contentAlignment = Alignment.Center
-            ) { Text("K", color = Ink, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold) }
+            ) { Text("K", color = CurrentInk, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold) }
             Spacer(Modifier.height(28.dp))
             Text("Uang kos aman,", color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 38.sp)
-            Text("dompet tenang.", color = Lime, fontSize = 34.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 38.sp)
+            Text("dompet tenang.", color = CurrentLime, fontSize = 34.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 38.sp)
             Spacer(Modifier.height(12.dp))
             Text("Catat, atur, dan hemat bareng KasKu.", color = Color(0xFFB9C6BF), fontSize = 14.sp)
         }
@@ -57,7 +57,7 @@ fun LoginScreen(vm: KasViewModel, onMasuk: () -> Unit, onKeDaftar: () -> Unit) {
             KolomTeks(email, { email = it }, "Email", KeyboardType.Email)
             KolomTeks(pass, { pass = it }, "Password", KeyboardType.Password, password = true)
             Text(
-                "Lupa password?", color = Hijau, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp,
+                "Lupa password?", color = CurrentHijau, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp,
                 modifier = Modifier.align(Alignment.End).clickable { Toast.makeText(ctx, "Silakan buat akun baru jika belum punya.", Toast.LENGTH_SHORT).show() }
             )
             TombolUtama("Masuk") {
@@ -89,7 +89,7 @@ fun LoginScreen(vm: KasViewModel, onMasuk: () -> Unit, onKeDaftar: () -> Unit) {
             Row(Modifier.align(Alignment.CenterHorizontally)) {
                 Text("Belum punya akun? ", color = Abu, fontSize = 14.sp)
                 Text(
-                    "Daftar", color = Hijau, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp,
+                    "Daftar", color = CurrentHijau, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp,
                     modifier = Modifier.clickable(onClick = onKeDaftar)
                 )
             }

@@ -37,12 +37,12 @@ fun AnggaranScreen(vm: KasViewModel) {
         Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)
     ) {
         Judul("Anggaran", "Ketuk kategori untuk ubah batasnya")
-        Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp), color = Lime) {
+        Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp), color = CurrentLime) {
             Column(Modifier.padding(20.dp)) {
-                Text("Terpakai dari ${rp(totalBatasTampil)}", fontSize = 13.sp)
-                Text(rp(terpakai), fontSize = 32.sp, fontWeight = FontWeight.ExtraBold)
+                Text("Terpakai dari ${rp(totalBatasTampil)}", fontSize = 13.sp, color = CurrentInk)
+                Text(rp(terpakai), fontSize = 32.sp, fontWeight = FontWeight.ExtraBold, color = CurrentInk)
                 Spacer(Modifier.height(8.dp))
-                Progres(if (totalBatasTampil > 0) terpakai.toFloat() / totalBatasTampil else 0f, Ink, Color(0xFFA9D24C))
+                Progres(if (totalBatasTampil > 0) terpakai.toFloat() / totalBatasTampil else 0f, CurrentInk, CurrentInk.copy(alpha = 0.2f))
             }
         }
         Spacer(Modifier.height(14.dp))
@@ -77,7 +77,7 @@ fun AnggaranScreen(vm: KasViewModel) {
                             )
                         }
                     },
-                    colors = SwitchDefaults.colors(checkedTrackColor = Ink, checkedThumbColor = Lime)
+                    colors = SwitchDefaults.colors(checkedTrackColor = CurrentInk, checkedThumbColor = CurrentLime)
                 )
             }
         }

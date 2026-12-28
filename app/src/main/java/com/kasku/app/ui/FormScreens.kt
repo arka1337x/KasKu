@@ -37,18 +37,18 @@ private fun Header(judul: String, onBack: () -> Unit) {
 
 @Composable
 private fun KolomNominal(nilai: String, onChange: (String) -> Unit) {
-    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp), color = Ink) {
+    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp), color = CurrentInk) {
         Column(Modifier.padding(20.dp)) {
             Text("Nominal", color = Color(0xFFB9C6BF), fontSize = 13.sp)
             TextField(
                 value = nilai, onValueChange = { onChange(it.filter(Char::isDigit).take(13)) },
-                prefix = { Text("Rp ", color = Lime, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold) },
+                prefix = { Text("Rp ", color = CurrentLime, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold) },
                 textStyle = TextStyle(fontSize = 38.sp, fontWeight = FontWeight.ExtraBold, color = Color.White),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true,
                 colors = TextFieldDefaults.colors(
                     focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent,
                     focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent,
-                    cursorColor = Lime
+                    cursorColor = CurrentLime
                 ),
                 modifier = Modifier.fillMaxWidth()
             )
@@ -143,7 +143,7 @@ fun IsiSaldoScreen(vm: KasViewModel, onTransfer: () -> Unit, onSelesai: () -> Un
             onClick = onTransfer,
             modifier = Modifier.fillMaxWidth().height(52.dp),
             shape = RoundedCornerShape(18.dp),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = Ink)
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = CurrentInk)
         ) {
             Text("Transfer Saldo Antar Akun", fontWeight = FontWeight.Bold)
         }
@@ -245,7 +245,7 @@ fun TambahScreen(vm: KasViewModel, onSelesai: () -> Unit) {
         Kartu {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text("Sisa Saldo Saat Ini", fontSize = 13.sp, color = Abu)
-                Text(rp(r.sisa), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = if (r.sisa > 0) Ink else Color.Red)
+                Text(rp(r.sisa), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = if (r.sisa > 0) CurrentInk else Color.Red)
             }
         }
         Spacer(Modifier.height(10.dp))
