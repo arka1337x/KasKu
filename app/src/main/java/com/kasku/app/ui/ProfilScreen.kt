@@ -586,7 +586,7 @@ private fun DialogRekapCatatan(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text("Masuk: ${rp(totalMasuk)}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = CurrentHijau)
-                        Text("Keluar: ${rp(totalKeluar)}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = CurrentInk)
+                        Text("Keluar: ${rp(totalKeluar)}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = CurrentTextPrimary)
                     }
                 }
 
@@ -626,8 +626,8 @@ private fun DialogRekapCatatan(
 private fun MiniStatRekap(label: String, nilai: String, modifier: Modifier) {
     val isDark = LocalKasKuTheme.current.isDarkLatar
     Column(modifier.clip(RoundedCornerShape(14.dp)).background(if (isDark) Color(0xFF27272A) else Color(0xFFF3F4EF)).padding(12.dp, 10.dp)) {
-        Text(label, color = Abu, fontSize = 12.sp)
-        Text(nilai, color = CurrentInk, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+        Text(label, color = CurrentTextSecondary, fontSize = 12.sp)
+        Text(nilai, color = CurrentTextPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
     }
 }
 

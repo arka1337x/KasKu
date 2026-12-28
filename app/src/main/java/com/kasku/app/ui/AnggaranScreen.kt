@@ -77,7 +77,12 @@ fun AnggaranScreen(vm: KasViewModel) {
                             )
                         }
                     },
-                    colors = SwitchDefaults.colors(checkedTrackColor = CurrentInk, checkedThumbColor = CurrentLime)
+                    colors = SwitchDefaults.colors(
+                        checkedTrackColor = CurrentLime,
+                        checkedThumbColor = Color.Black,
+                        uncheckedTrackColor = if (LocalKasKuTheme.current.isDarkLatar) Color(0xFF3F3F46) else Color(0xFFE4E4E7),
+                        uncheckedThumbColor = if (LocalKasKuTheme.current.isDarkLatar) Color(0xFFA1A1AA) else Color(0xFF71717A)
+                    )
                 )
             }
         }

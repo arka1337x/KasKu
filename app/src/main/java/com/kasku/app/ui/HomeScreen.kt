@@ -144,7 +144,12 @@ fun HomeScreen(vm: KasViewModel, onIsiSaldo: () -> Unit) {
 
 @Composable
 private fun MiniStat(label: String, nilai: String, modifier: Modifier) {
-    Column(modifier.clip(RoundedCornerShape(14.dp)).background(Color(0xFF1B2E26)).padding(12.dp, 10.dp)) {
+    val isDark = LocalKasKuTheme.current.isDarkLatar
+    Column(
+        modifier.clip(RoundedCornerShape(14.dp))
+            .background(if (isDark) Color(0xFF27272A) else Color(0xFF1B2E26))
+            .padding(12.dp, 10.dp)
+    ) {
         Text(label, color = Color(0xFFB9C6BF), fontSize = 12.sp)
         Text(nilai, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
     }
@@ -154,8 +159,8 @@ private fun MiniStat(label: String, nilai: String, modifier: Modifier) {
 private fun MiniAkun(label: String, nilai: String, modifier: Modifier) {
     val isDark = LocalKasKuTheme.current.isDarkLatar
     Column(modifier.clip(RoundedCornerShape(14.dp)).background(if (isDark) Color(0xFF27272A) else Color(0xFFF3F4EF)).padding(8.dp, 8.dp)) {
-        Text(label, color = Abu, fontSize = 10.sp, maxLines = 1)
-        Text(nilai, color = CurrentInk, fontWeight = FontWeight.Bold, fontSize = 11.sp, maxLines = 1)
+        Text(label, color = CurrentTextSecondary, fontSize = 10.sp, maxLines = 1)
+        Text(nilai, color = CurrentTextPrimary, fontWeight = FontWeight.Bold, fontSize = 11.sp, maxLines = 1)
     }
 }
 
