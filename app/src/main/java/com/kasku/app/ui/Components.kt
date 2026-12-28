@@ -186,6 +186,7 @@ fun BarisKategori(k: String, terpakai: Long, batas: Long, onClick: (() -> Unit)?
 @Composable
 fun PilihChip(teks: String, aktif: Boolean, onClick: () -> Unit) {
     val isDark = LocalKasKuTheme.current.isDarkLatar
+    val temaId = LocalKasKuTheme.current.id
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(22.dp),
@@ -195,7 +196,7 @@ fun PilihChip(teks: String, aktif: Boolean, onClick: () -> Unit) {
         Box(Modifier.heightIn(min = 44.dp).padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
             Text(
                 teks,
-                color = if (aktif) Color.White else CurrentTextPrimary,
+                color = if (aktif) (if (temaId == "mint") Color(0xFF0E1F19) else Color.White) else CurrentTextPrimary,
                 fontWeight = FontWeight.ExtraBold,
                 fontSize = 13.sp
             )
@@ -215,6 +216,7 @@ fun BarisChip(content: @Composable RowScope.() -> Unit) {
 @Composable
 fun TombolUtama(teks: String, enabled: Boolean = true, onClick: () -> Unit) {
     val isDark = LocalKasKuTheme.current.isDarkLatar
+    val temaId = LocalKasKuTheme.current.id
     Button(
         onClick = onClick,
         enabled = enabled,
@@ -222,7 +224,7 @@ fun TombolUtama(teks: String, enabled: Boolean = true, onClick: () -> Unit) {
         shape = RoundedCornerShape(18.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = if (isDark) CurrentLime else CurrentInk,
-            contentColor = if (isDark) Color.White else CurrentLime,
+            contentColor = if (isDark) (if (temaId == "mint") Color(0xFF0E1F19) else Color.White) else CurrentLime,
             disabledContainerColor = Color(0xFF9AA59E), disabledContentColor = Color.White
         )
     ) { Text(teks, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp) }

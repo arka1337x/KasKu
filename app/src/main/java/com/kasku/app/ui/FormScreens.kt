@@ -2,6 +2,7 @@ package com.kasku.app.ui
 
 import android.widget.Toast
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -27,11 +28,11 @@ import com.kasku.app.*
 @Composable
 private fun Header(judul: String, onBack: () -> Unit) {
     Row(Modifier.padding(top = 16.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Surface(onClick = onBack, shape = CircleShape, color = Color.White, shadowElevation = 3.dp, modifier = Modifier.size(44.dp)) {
-            Box(contentAlignment = Alignment.Center) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Kembali") }
+        Surface(onClick = onBack, shape = CircleShape, color = CurrentCardBg, shadowElevation = 3.dp, modifier = Modifier.size(44.dp)) {
+            Box(contentAlignment = Alignment.Center) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Kembali", tint = CurrentTextPrimary) }
         }
         Spacer(Modifier.width(12.dp))
-        Text(judul, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
+        Text(judul, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, color = CurrentTextPrimary)
     }
 }
 
@@ -57,7 +58,7 @@ private fun KolomNominal(nilai: String, onChange: (String) -> Unit) {
 }
 
 @Composable
-private fun Label(t: String) = Text(t, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(top = 10.dp, bottom = 6.dp))
+private fun Label(t: String) = Text(t, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, color = CurrentTextPrimary, modifier = Modifier.padding(top = 10.dp, bottom = 6.dp))
 
 @Composable
 fun IsiSaldoScreen(vm: KasViewModel, onTransfer: () -> Unit, onSelesai: () -> Unit) {
@@ -72,6 +73,11 @@ fun IsiSaldoScreen(vm: KasViewModel, onTransfer: () -> Unit, onSelesai: () -> Un
     var tampilkanDialogBatalkanIsi by remember { mutableStateOf(false) }
     var tampilkanDialogHapusRiwayat by remember { mutableStateOf(false) }
     val n = nominal.toLongOrNull() ?: 0L
+
+    val isDark = LocalKasKuTheme.current.isDarkLatar
+    val warnaOrange = if (isDark) Color(0xFFFB923C) else Color(0xFFC75100)
+    val warnaMerah = if (isDark) Color(0xFFEF4444) else Color(0xFFDC2626)
+    val warnaTransfer = CurrentTextPrimary
 
     Column(Modifier.fillMaxSize().statusBarsPadding().imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
         Header("Isi Saldo", onSelesai)
@@ -90,8 +96,8 @@ fun IsiSaldoScreen(vm: KasViewModel, onTransfer: () -> Unit, onSelesai: () -> Un
         Spacer(Modifier.height(14.dp))
         Kartu {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text("Saldo setelah diisi", fontSize = 13.sp, color = Abu)
-                Text(rp(r.sisa + n), fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                Text("Saldo setelah diisi", fontSize = 13.sp, color = CurrentTextSecondary)
+                Text(rp(r.sisa + n), fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = CurrentTextPrimary)
             }
         }
         Spacer(Modifier.height(14.dp))
@@ -107,7 +113,8 @@ fun IsiSaldoScreen(vm: KasViewModel, onTransfer: () -> Unit, onSelesai: () -> Un
                 onClick = { targetResetAkun = "Tunai" },
                 modifier = Modifier.weight(1f).height(48.dp),
                 shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFC75100))
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = warnaOrange),
+                border = BorderStroke(1.dp, warnaOrange.copy(alpha = 0.6f))
             ) {
                 Text("Reset Tunai", fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
             }
@@ -115,7 +122,8 @@ fun IsiSaldoScreen(vm: KasViewModel, onTransfer: () -> Unit, onSelesai: () -> Un
                 onClick = { targetResetAkun = "Mobile Banking" },
                 modifier = Modifier.weight(1f).height(48.dp),
                 shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFC75100))
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = warnaOrange),
+                border = BorderStroke(1.dp, warnaOrange.copy(alpha = 0.6f))
             ) {
                 Text("Reset M-Banking", fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
             }
@@ -125,7 +133,8 @@ fun IsiSaldoScreen(vm: KasViewModel, onTransfer: () -> Unit, onSelesai: () -> Un
             onClick = { targetResetAkun = "E-Wallet" },
             modifier = Modifier.fillMaxWidth().height(48.dp),
             shape = RoundedCornerShape(16.dp),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFC75100))
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = warnaOrange),
+            border = BorderStroke(1.dp, warnaOrange.copy(alpha = 0.6f))
         ) {
             Text("Reset E-Wallet", fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
         }
@@ -134,7 +143,8 @@ fun IsiSaldoScreen(vm: KasViewModel, onTransfer: () -> Unit, onSelesai: () -> Un
             onClick = { tampilkanDialogBatalkanIsi = true },
             modifier = Modifier.fillMaxWidth().height(52.dp),
             shape = RoundedCornerShape(18.dp),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFC75100))
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = warnaOrange),
+            border = BorderStroke(1.dp, warnaOrange.copy(alpha = 0.6f))
         ) {
             Text("Batalkan Isi Saldo Terakhir", fontWeight = FontWeight.Bold)
         }
@@ -143,7 +153,8 @@ fun IsiSaldoScreen(vm: KasViewModel, onTransfer: () -> Unit, onSelesai: () -> Un
             onClick = onTransfer,
             modifier = Modifier.fillMaxWidth().height(52.dp),
             shape = RoundedCornerShape(18.dp),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = CurrentInk)
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = warnaTransfer),
+            border = BorderStroke(1.dp, warnaTransfer.copy(alpha = 0.5f))
         ) {
             Text("Transfer Saldo Antar Akun", fontWeight = FontWeight.Bold)
         }
@@ -152,7 +163,8 @@ fun IsiSaldoScreen(vm: KasViewModel, onTransfer: () -> Unit, onSelesai: () -> Un
             onClick = { tampilkanDialogHapusRiwayat = true },
             modifier = Modifier.fillMaxWidth().height(52.dp),
             shape = RoundedCornerShape(18.dp),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.Red)
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = warnaMerah),
+            border = BorderStroke(1.dp, warnaMerah.copy(alpha = 0.6f))
         ) {
             Text("Hapus Semua Riwayat Transaksi", fontWeight = FontWeight.Bold)
         }
@@ -170,7 +182,7 @@ fun IsiSaldoScreen(vm: KasViewModel, onTransfer: () -> Unit, onSelesai: () -> Un
                     vm.resetAkunToZero(trx, akun)
                     onSelesai()
                 }) {
-                    Text("Ya, Reset $akun", color = Color(0xFFC75100), fontWeight = FontWeight.Bold)
+                    Text("Ya, Reset $akun", color = warnaOrange, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
@@ -194,7 +206,7 @@ fun IsiSaldoScreen(vm: KasViewModel, onTransfer: () -> Unit, onSelesai: () -> Un
                         if (sukses) onSelesai()
                     }
                 }) {
-                    Text("Ya, Batalkan", color = Color(0xFFC75100), fontWeight = FontWeight.Bold)
+                    Text("Ya, Batalkan", color = warnaOrange, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
@@ -216,7 +228,7 @@ fun IsiSaldoScreen(vm: KasViewModel, onTransfer: () -> Unit, onSelesai: () -> Un
                     vm.hapusSemuaRiwayat()
                     onSelesai()
                 }) {
-                    Text("Ya, Hapus Semua", color = Color.Red, fontWeight = FontWeight.Bold)
+                    Text("Ya, Hapus Semua", color = warnaMerah, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
@@ -240,12 +252,15 @@ fun TambahScreen(vm: KasViewModel, onSelesai: () -> Unit) {
     var tampilkanDialogBatalkanKeluar by remember { mutableStateOf(false) }
     val n = nominal.toLongOrNull() ?: 0L
 
+    val isDark = LocalKasKuTheme.current.isDarkLatar
+    val warnaOrange = if (isDark) Color(0xFFFB923C) else Color(0xFFC75100)
+
     Column(Modifier.fillMaxSize().statusBarsPadding().imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
         Header("Catat Pengeluaran", onSelesai)
         Kartu {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text("Sisa Saldo Saat Ini", fontSize = 13.sp, color = Abu)
-                Text(rp(r.sisa), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = if (r.sisa > 0) CurrentInk else Color.Red)
+                Text("Sisa Saldo Saat Ini", fontSize = 13.sp, color = CurrentTextSecondary)
+                Text(rp(r.sisa), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = if (r.sisa > 0) CurrentTextPrimary else Color.Red)
             }
         }
         Spacer(Modifier.height(10.dp))
@@ -257,7 +272,7 @@ fun TambahScreen(vm: KasViewModel, onSelesai: () -> Unit) {
         Spacer(Modifier.height(10.dp))
         KolomTeks(catatan, { catatan = it }, "Catatan (contoh: kopi susu)")
         Spacer(Modifier.height(10.dp))
-        Text("Tanggal: ${tanggalHariIni()}", fontSize = 13.sp, color = Abu)
+        Text("Tanggal: ${tanggalHariIni()}", fontSize = 13.sp, color = CurrentTextSecondary)
         Spacer(Modifier.height(18.dp))
         TombolUtama("Simpan", enabled = n > 0) {
             if (r.sisa <= 0) {
@@ -274,7 +289,8 @@ fun TambahScreen(vm: KasViewModel, onSelesai: () -> Unit) {
             onClick = { tampilkanDialogBatalkanKeluar = true },
             modifier = Modifier.fillMaxWidth().height(52.dp),
             shape = RoundedCornerShape(18.dp),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFC75100))
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = warnaOrange),
+            border = BorderStroke(1.dp, warnaOrange.copy(alpha = 0.6f))
         ) {
             Text("Batalkan Pengeluaran Terakhir", fontWeight = FontWeight.Bold)
         }
@@ -294,7 +310,7 @@ fun TambahScreen(vm: KasViewModel, onSelesai: () -> Unit) {
                         if (sukses) onSelesai()
                     }
                 }) {
-                    Text("Ya, Batalkan", color = Color(0xFFC75100), fontWeight = FontWeight.Bold)
+                    Text("Ya, Batalkan", color = warnaOrange, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
