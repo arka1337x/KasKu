@@ -24,7 +24,7 @@
 ## ✨ Fitur Utama
 
 - 🎬 **Animated Splash Screen & Hardware Acceleration**: Animasi pembuka video resolusi tinggi berbasis `TextureView` & `MediaPlayer` dengan transisi *crossfade* 60/120 FPS tanpa kilatan layar putih (*no white flash*).
-- 🎨 **Kustomisasi Tema Aplikasi (Dynamic Color Palette)**: Pilihan tema visual yang fokus dan solid (**Fresh Mint 🍃 [Default]** dan **Cyber Dark 🌙 [Mode Gelap]**) yang mengubah seluruh warna antarmuka, avatar, dan elemen UI secara langsung dari menu Profil.
+- 🎨 **Kustomisasi Tema Aplikasi (Dynamic Color Palette)**: Pilihan tema visual yang estetik dan kontras (**Fresh Mint [Default]**, **Cyber Dark [Mode Gelap]**, dan **Crimson Red [Neon Coral]**) yang dapat diubah secara instan dari menu Profil tanpa emoji.
 - 📊 **Dashboard Keuangan Komprehensif**: Pantau total saldo, ringkasan pemasukan, dan pengeluaran secara real-time dengan visualisasi yang intuitif.
 - 💳 **Kategori Saldo Akun (Tunai, Mobile Banking, E-Wallet)**: Kelola dan pantau rincian saldo berdasarkan tempat penyimpanan uang (Tunai, M-Banking, dan E-Wallet) saat melakukan *Top Up* atau pencatatan pengeluaran.
 - 📶 **Kategori Pengeluaran Lengkap (Termasuk Kuota & Pulsa)**: Kategori khusus untuk mencatat pengeluaran paket data internet & pulsa bulanan.
