@@ -828,6 +828,10 @@ private fun DialogEditTema(
     onPilihTema: (String) -> Unit,
     onTutup: () -> Unit
 ) {
+    val isDark = LocalKasKuTheme.current.isDarkLatar
+    val unselectedCardBg = if (isDark) Color(0xFF27272A) else Color(0xFFF3F4EF)
+    val unselectedTextColor = if (isDark) Color.White else CurrentInk
+
     AlertDialog(
         onDismissRequest = onTutup,
         title = { Text("Pilih Tema Aplikasi", fontWeight = FontWeight.Bold, color = CurrentTextPrimary) },
@@ -840,7 +844,7 @@ private fun DialogEditTema(
                     Surface(
                         onClick = { onPilihTema(tema.id) },
                         shape = RoundedCornerShape(18.dp),
-                        color = if (isSelected) tema.ink else Color(0xFFF3F4EF),
+                        color = if (isSelected) tema.ink else unselectedCardBg,
                         shadowElevation = if (isSelected) 4.dp else 0.dp,
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -883,7 +887,7 @@ private fun DialogEditTema(
                                     tema.nama,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 13.sp,
-                                    color = if (isSelected) tema.lime else CurrentTextPrimary,
+                                    color = if (isSelected) tema.lime else unselectedTextColor,
                                     maxLines = 1
                                 )
                             }
