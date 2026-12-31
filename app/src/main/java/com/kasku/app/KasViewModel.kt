@@ -31,6 +31,9 @@ class KasViewModel(app: Application) : AndroidViewModel(app) {
     private val _temaAplikasi = MutableStateFlow(prefs.temaAplikasi)
     val temaAplikasi = _temaAplikasi.asStateFlow()
 
+    private val _userRevision = MutableStateFlow(0)
+    val userRevision = _userRevision.asStateFlow()
+
     fun ubahTema(namaTema: String) {
         prefs.temaAplikasi = namaTema
         _temaAplikasi.value = namaTema
@@ -39,6 +42,7 @@ class KasViewModel(app: Application) : AndroidViewModel(app) {
     fun refreshUser() {
         _currentUser.value = prefs.email
         _temaAplikasi.value = prefs.temaAplikasi
+        _userRevision.value++
     }
 
     val transaksi = _currentUser.flatMapLatest { email ->

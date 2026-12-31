@@ -319,6 +319,7 @@ fun ProfilScreen(vm: KasViewModel, onKeluar: () -> Unit) {
                 vm.prefs.bio = b
                 vm.prefs.avatarWarna = w
                 vm.prefs.avatarPath = p
+                vm.refreshUser()
                 dialogEditProfil = false
             },
             onBatal = { dialogEditProfil = false }

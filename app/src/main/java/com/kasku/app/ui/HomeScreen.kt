@@ -1,5 +1,7 @@
 package com.kasku.app.ui
 
+import android.graphics.BitmapFactory
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -15,12 +17,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kasku.app.*
 import com.kasku.app.data.Transaksi
+import java.io.File
 
 @Composable
 fun HomeScreen(vm: KasViewModel, onIsiSaldo: () -> Unit) {
@@ -28,13 +33,28 @@ fun HomeScreen(vm: KasViewModel, onIsiSaldo: () -> Unit) {
     val ang by vm.anggaran.collectAsStateWithLifecycle()
     val r = remember(trx) { hitungBulan(trx) }
     val saldoAkun = remember(trx) { hitungSaldoAkun(trx) }
-    val namaLengkap = vm.prefs.namaLengkap.trim()
-    val nama = if (namaLengkap.isNotBlank()) {
-        namaLengkap
-    } else {
-        vm.prefs.email.substringBefore("@").replaceFirstChar { it.uppercase() }.ifBlank { "Kamu" }
+
+    val userRev by vm.userRevision.collectAsStateWithLifecycle()
+    val namaLengkap = remember(userRev) { vm.prefs.namaLengkap.trim() }
+    val nama = remember(userRev, namaLengkap) {
+        if (namaLengkap.isNotBlank()) {
+            namaLengkap
+        } else {
+            vm.prefs.email.substringBefore("@").replaceFirstChar { it.uppercase() }.ifBlank { "Kamu" }
+        }
     }
-    val avatarWarna = vm.prefs.avatarWarna
+    val avatarWarna = remember(userRev) { vm.prefs.avatarWarna }
+    val avatarPath = remember(userRev) { vm.prefs.avatarPath }
+
+    val avatarBitmap = remember(avatarPath) {
+        avatarPath?.let { path ->
+            val file = File(path)
+            if (file.exists()) {
+                BitmapFactory.decodeFile(file.absolutePath)?.asImageBitmap()
+            } else null
+        }
+    }
+
     val warn = ang.filter { it.batas > 0 }
         .maxByOrNull { (r.perKategori[it.kategori] ?: 0L).toFloat() / it.batas }
     val warnPersen = warn?.let { ((r.perKategori[it.kategori] ?: 0L) * 100 / it.batas).toInt() } ?: 0
@@ -54,11 +74,20 @@ fun HomeScreen(vm: KasViewModel, onIsiSaldo: () -> Unit) {
                 Modifier.size(44.dp).clip(CircleShape).background(getAvatarBgColor(avatarWarna)),
                 contentAlignment = Alignment.Center
             ) {
-                Text(
-                    nama.take(1).uppercase(),
-                    fontWeight = FontWeight.ExtraBold,
-                    color = getAvatarFgColor(avatarWarna)
-                )
+                if (avatarBitmap != null) {
+                    Image(
+                        bitmap = avatarBitmap,
+                        contentDescription = "Foto Profil",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize().clip(CircleShape)
+                    )
+                } else {
+                    Text(
+                        nama.take(1).uppercase(),
+                        fontWeight = FontWeight.ExtraBold,
+                        color = getAvatarFgColor(avatarWarna)
+                    )
+                }
             }
         }
         Spacer(Modifier.height(16.dp))
