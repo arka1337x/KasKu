@@ -7,8 +7,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -26,6 +25,7 @@ fun LoginScreen(vm: KasViewModel, onMasuk: () -> Unit, onKeDaftar: () -> Unit) {
     val ctx = LocalContext.current
     var email by remember { mutableStateOf("") }
     var pass by remember { mutableStateOf("") }
+    var showResetDialog by remember { mutableStateOf(false) }
     val segera = { Toast.makeText(ctx, "Fitur login Google segera hadir (menunggu server)", Toast.LENGTH_SHORT).show() }
 
     Column(
@@ -58,7 +58,7 @@ fun LoginScreen(vm: KasViewModel, onMasuk: () -> Unit, onKeDaftar: () -> Unit) {
             KolomTeks(pass, { pass = it }, "Password", KeyboardType.Password, password = true)
             Text(
                 "Lupa password?", color = CurrentHijau, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp,
-                modifier = Modifier.align(Alignment.End).clickable { Toast.makeText(ctx, "Silakan buat akun baru jika belum punya.", Toast.LENGTH_SHORT).show() }
+                modifier = Modifier.align(Alignment.End).clickable { showResetDialog = true }
             )
             TombolUtama("Masuk") {
                 val trimmedEmail = email.trim().lowercase()
@@ -83,11 +83,11 @@ fun LoginScreen(vm: KasViewModel, onMasuk: () -> Unit, onKeDaftar: () -> Unit) {
                 color = Color.White, shadowElevation = 3.dp, modifier = Modifier.fillMaxWidth().height(56.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
-                    Text("Lanjut dengan Google", fontWeight = FontWeight.SemiBold)
+                    Text("Lanjut dengan Google", fontWeight = FontWeight.SemiBold, color = Color(0xFF0E1F19))
                 }
             }
             Row(Modifier.align(Alignment.CenterHorizontally)) {
-                Text("Belum punya akun? ", color = Abu, fontSize = 14.sp)
+                Text("Belum punya akun? ", color = CurrentAbu, fontSize = 14.sp)
                 Text(
                     "Daftar", color = CurrentHijau, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp,
                     modifier = Modifier.clickable(onClick = onKeDaftar)
@@ -95,5 +95,51 @@ fun LoginScreen(vm: KasViewModel, onMasuk: () -> Unit, onKeDaftar: () -> Unit) {
             }
             Spacer(Modifier.height(24.dp))
         }
+    }
+
+    if (showResetDialog) {
+        var resetEmail by remember { mutableStateOf("") }
+        var resetPassBaru by remember { mutableStateOf("") }
+        var resetKonfirmasi by remember { mutableStateOf("") }
+
+        AlertDialog(
+            onDismissRequest = { showResetDialog = false },
+            title = { Text("Reset Password", fontWeight = FontWeight.Bold, color = CurrentTextPrimary) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text("Masukkan email akunmu dan buat password baru.", fontSize = 13.sp, color = CurrentTextSecondary)
+                    Spacer(Modifier.height(4.dp))
+                    KolomTeks(resetEmail, { resetEmail = it }, "Email Terdaftar", KeyboardType.Email)
+                    KolomTeks(resetPassBaru, { resetPassBaru = it }, "Password Baru (min 8 karakter)", KeyboardType.Password, password = true)
+                    KolomTeks(resetKonfirmasi, { resetKonfirmasi = it }, "Konfirmasi Password Baru", KeyboardType.Password, password = true)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val trimmed = resetEmail.trim().lowercase()
+                    if (!trimmed.contains("@")) {
+                        Toast.makeText(ctx, "Masukkan email ber-@ yang valid!", Toast.LENGTH_SHORT).show()
+                    } else if (vm.prefs.getPassword(trimmed) == null) {
+                        Toast.makeText(ctx, "Email tidak ditemukan di perangkat ini!", Toast.LENGTH_SHORT).show()
+                    } else if (resetPassBaru.length < 8) {
+                        Toast.makeText(ctx, "Password baru minimal 8 karakter!", Toast.LENGTH_SHORT).show()
+                    } else if (resetPassBaru != resetKonfirmasi) {
+                        Toast.makeText(ctx, "Konfirmasi password tidak sama!", Toast.LENGTH_SHORT).show()
+                    } else {
+                        vm.prefs.setPassword(trimmed, resetPassBaru)
+                        Toast.makeText(ctx, "Password berhasil direset! Silakan masuk dengan password baru.", Toast.LENGTH_LONG).show()
+                        email = trimmed
+                        showResetDialog = false
+                    }
+                }) {
+                    Text("Simpan", fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showResetDialog = false }) {
+                    Text("Batal")
+                }
+            }
+        )
     }
 }

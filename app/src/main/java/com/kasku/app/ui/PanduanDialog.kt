@@ -334,7 +334,7 @@ fun PanduanDialog(
                                     Text(
                                         text = step.deskripsi,
                                         fontSize = 13.sp,
-                                        color = Abu,
+                                        color = CurrentAbu,
                                         lineHeight = 18.sp
                                     )
                                     Spacer(Modifier.height(10.dp))

@@ -67,7 +67,7 @@ fun HomeScreen(vm: KasViewModel, onIsiSaldo: () -> Unit) {
         Spacer(Modifier.height(16.dp))
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Selamat datang", fontSize = 13.sp, color = Abu)
+                Text("Selamat datang", fontSize = 13.sp, color = CurrentTextSecondary)
                 Text(nama, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
             }
             Box(
@@ -92,34 +92,59 @@ fun HomeScreen(vm: KasViewModel, onIsiSaldo: () -> Unit) {
         }
         Spacer(Modifier.height(16.dp))
         val isRubah = LocalKasKuTheme.current.id == "Rubah"
+        val isLaut = LocalKasKuTheme.current.id == "Laut"
+        val isSerigala = LocalKasKuTheme.current.id == "Serigala"
+        val isKoi = LocalKasKuTheme.current.id == "Koi"
+        val hasAnimatedSaldo = isRubah || isLaut || isSerigala || isKoi
 
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(28.dp),
-            color = if (isRubah) Color(0xFFFCDAB4) else CurrentInk,
-            shadowElevation = if (isRubah) 4.dp else 0.dp
+            color = when {
+                isRubah -> Color(0xFFFCDAB4)
+                isLaut -> Color(0xFF071B31)
+                isSerigala -> Color(0xFF14223D)
+                isKoi -> Color(0xFF063026)
+                else -> CurrentInk
+            },
+            shadowElevation = if (hasAnimatedSaldo) 4.dp else 0.dp
         ) {
             Box(Modifier.fillMaxWidth()) {
-                if (isRubah) {
-                    RubahSaldoCardBackground(modifier = Modifier.matchParentSize())
+                when {
+                    isRubah -> RubahSaldoCardBackground(modifier = Modifier.matchParentSize())
+                    isLaut -> LautSaldoCardBackground(modifier = Modifier.matchParentSize())
+                    isSerigala -> SerigalaSaldoCardBackground(modifier = Modifier.matchParentSize())
+                    isKoi -> KoiSaldoCardBackground(modifier = Modifier.matchParentSize())
                 }
                 Column(Modifier.padding(20.dp)) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             "Sisa uang bulan ini",
-                            color = if (isRubah) Color(0xFF4A2E1E) else Color(0xFFB9C6BF),
+                            color = when {
+                                isRubah -> Color(0xFF4A2E1E)
+                                isLaut -> Color(0xFFB5DCF2)
+                                isSerigala -> Color(0xFFC4D4EE)
+                                isKoi -> Color(0xFF9FD6C2)
+                                else -> Color(0xFFB9C6BF)
+                            },
                             fontSize = 13.sp,
-                            fontWeight = if (isRubah) FontWeight.SemiBold else FontWeight.Normal,
+                            fontWeight = if (hasAnimatedSaldo) FontWeight.SemiBold else FontWeight.Normal,
                             modifier = Modifier.weight(1f)
                         )
                         Button(
                             onClick = onIsiSaldo,
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = CurrentLime,
-                                contentColor = if (isRubah) Color.White else CurrentInk
+                                contentColor = when {
+                                    isRubah -> Color.White
+                                    isLaut -> Color(0xFF041424)
+                                    isSerigala -> Color(0xFF0B1526)
+                                    isKoi -> Color(0xFF04211A)
+                                    else -> CurrentInk
+                                }
                             ),
                             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp),
-                            modifier = Modifier.height(if (isRubah) 38.dp else 44.dp)
+                            modifier = Modifier.height(if (hasAnimatedSaldo) 38.dp else 44.dp)
                         ) {
                             Icon(Icons.Outlined.Add, null, Modifier.size(16.dp))
                             Spacer(Modifier.width(4.dp))
@@ -129,10 +154,10 @@ fun HomeScreen(vm: KasViewModel, onIsiSaldo: () -> Unit) {
                     Text(
                         rp(r.sisa),
                         color = if (isRubah) Color(0xFF332018) else Color.White,
-                        fontSize = if (isRubah) 30.sp else 34.sp,
+                        fontSize = if (hasAnimatedSaldo) 30.sp else 34.sp,
                         fontWeight = FontWeight.ExtraBold
                     )
-                    Spacer(Modifier.height(if (isRubah) 46.dp else 10.dp))
+                    Spacer(Modifier.height(if (hasAnimatedSaldo) 46.dp else 10.dp))
                     Progres(
                         if (r.masuk > 0) r.keluar.toFloat() / r.masuk else 0f,
                         CurrentLime,
@@ -140,8 +165,8 @@ fun HomeScreen(vm: KasViewModel, onIsiSaldo: () -> Unit) {
                     )
                     Spacer(Modifier.height(10.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        MiniStat("Masuk", rp(r.masuk), Modifier.weight(1f), isRubah = isRubah)
-                        MiniStat("Keluar", rp(r.keluar), Modifier.weight(1f), isRubah = isRubah)
+                        MiniStat("Masuk", rp(r.masuk), Modifier.weight(1f), isRubah = isRubah, isLaut = isLaut, isSerigala = isSerigala, isKoi = isKoi)
+                        MiniStat("Keluar", rp(r.keluar), Modifier.weight(1f), isRubah = isRubah, isLaut = isLaut, isSerigala = isSerigala, isKoi = isKoi)
                     }
                 }
             }
@@ -182,7 +207,7 @@ fun HomeScreen(vm: KasViewModel, onIsiSaldo: () -> Unit) {
         Text("Terbaru", fontWeight = FontWeight.Bold, fontSize = 16.sp, modifier = Modifier.padding(top = 18.dp, bottom = 8.dp))
         Kartu {
             if (trx.isEmpty()) {
-                Text("Belum ada transaksi. Tekan + untuk mulai mencatat.", color = Abu, fontSize = 13.sp)
+                Text("Belum ada transaksi. Tekan + untuk mulai mencatat.", color = CurrentAbu, fontSize = 13.sp)
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     trx.take(4).forEach { BarisTransaksi(it) }
@@ -203,20 +228,41 @@ fun HomeScreen(vm: KasViewModel, onIsiSaldo: () -> Unit) {
 }
 
 @Composable
-private fun MiniStat(label: String, nilai: String, modifier: Modifier, isRubah: Boolean = false) {
+private fun MiniStat(
+    label: String,
+    nilai: String,
+    modifier: Modifier,
+    isRubah: Boolean = false,
+    isLaut: Boolean = false,
+    isSerigala: Boolean = false,
+    isKoi: Boolean = false,
+) {
     val isDark = LocalKasKuTheme.current.isDarkLatar
     Column(
         modifier.clip(RoundedCornerShape(14.dp))
             .background(
                 when {
                     isRubah -> Color(0xFF2D3F1F).copy(alpha = 0.56f)
+                    isLaut -> Color(0xFF061628).copy(alpha = 0.58f)
+                    isSerigala -> Color(0xFF0E182B).copy(alpha = 0.58f)
+                    isKoi -> Color(0xFF04211A).copy(alpha = 0.65f)
                     isDark -> Color(0xFF27272A)
                     else -> Color.White.copy(alpha = 0.12f)
                 }
             )
             .padding(12.dp, 10.dp)
     ) {
-        Text(label, color = if (isRubah) Color(0xFFE7F0DB) else Color(0xFFB9C6BF), fontSize = 12.sp)
+        Text(
+            label,
+            color = when {
+                isRubah -> Color(0xFFE7F0DB)
+                isLaut -> Color(0xFFA7D8F2)
+                isSerigala -> Color(0xFFBDD0EE)
+                isKoi -> Color(0xFF9FD6C2)
+                else -> Color(0xFFB9C6BF)
+            },
+            fontSize = 12.sp
+        )
         Text(nilai, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
     }
 }
@@ -224,7 +270,15 @@ private fun MiniStat(label: String, nilai: String, modifier: Modifier, isRubah: 
 @Composable
 private fun MiniAkun(label: String, nilai: String, modifier: Modifier) {
     val isDark = LocalKasKuTheme.current.isDarkLatar
-    Column(modifier.clip(RoundedCornerShape(14.dp)).background(if (isDark) Color(0xFF27272A) else CurrentLatar).padding(8.dp, 8.dp)) {
+    val isLaut = LocalKasKuTheme.current.id == "Laut"
+    val isSerigala = LocalKasKuTheme.current.id == "Serigala"
+    val bg = when {
+        isLaut -> Color(0xFF102E4F).copy(alpha = 0.72f)
+        isSerigala -> Color(0xFF1A2844).copy(alpha = 0.72f)
+        isDark -> Color(0xFF27272A)
+        else -> CurrentLatar
+    }
+    Column(modifier.clip(RoundedCornerShape(14.dp)).background(bg).padding(8.dp, 8.dp)) {
         Text(label, color = CurrentTextSecondary, fontSize = 10.sp, maxLines = 1)
         Text(nilai, color = CurrentTextPrimary, fontWeight = FontWeight.Bold, fontSize = 11.sp, maxLines = 1)
     }

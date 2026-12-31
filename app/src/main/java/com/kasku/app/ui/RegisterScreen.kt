@@ -88,7 +88,7 @@ fun RegisterScreen(vm: KasViewModel, onDaftarSukses: () -> Unit, onKeLogin: () -
             }
 
             Row(Modifier.align(Alignment.CenterHorizontally)) {
-                Text("Sudah punya akun? ", color = Abu, fontSize = 14.sp)
+                Text("Sudah punya akun? ", color = CurrentAbu, fontSize = 14.sp)
                 Text(
                     "Masuk di sini", color = CurrentHijau, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp,
                     modifier = Modifier.clickable(onClick = onKeLogin)

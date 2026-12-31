@@ -182,7 +182,7 @@ fun PengingatScreen(vm: KasViewModel) {
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
                             Text(it.judul, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                            Text(subText, fontSize = 12.sp, color = Abu)
+                            Text(subText, fontSize = 12.sp, color = CurrentAbu)
                             if (sisaItem != null && aktif[it.key] == true) {
                                 Text("⏱️ Bunyi dlm ${sisaItem.second}", fontSize = 11.sp, color = CurrentHijau, fontWeight = FontWeight.Bold)
                             }
@@ -263,7 +263,7 @@ private fun DialogAturPengingat(
         title = { Text(if (isBulanan) "Atur Tanggal & Waktu" else "Atur Waktu & Hari", fontWeight = FontWeight.Bold) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                Text("Pengingat: ${item.judul}", fontSize = 14.sp, color = Abu)
+                Text("Pengingat: ${item.judul}", fontSize = 14.sp, color = CurrentAbu)
 
                 if (isBulanan) {
                     OutlinedTextField(

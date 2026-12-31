@@ -330,7 +330,7 @@ fun RubahSaldoCardBackground(modifier: Modifier = Modifier) {
         )
     }
 
-    Canvas(modifier = modifier.fillMaxSize()) {
+    Canvas(modifier = modifier) {
         val w = size.width
         val h = size.height
 
@@ -978,6 +978,488 @@ private fun DrawScope.drawAnimatedFox(
     }
 }
 
+enum class RubahNominalStyle {
+    FAJAR,
+    MALAM
+}
+
+/**
+ * Distinct animated fox card backgrounds for nominal input cards on Isi Saldo,
+ * Catat Pengeluaran, and Transfer Saldo — visually different from HomeScreen's sunset card.
+ *
+ * - MALAM (Catat Pengeluaran): Starry night sky, crescent moon, fireflies, curled-up sleeping fox with floating z's.
+ * - FAJAR (Isi Saldo / Transfer): Emerald dusk to golden sunrise, rising sun glow, morning sparkles, perky awake fox.
+ */
+@Composable
+fun RubahNominalCardBackground(
+    style: RubahNominalStyle,
+    modifier: Modifier = Modifier
+) {
+    val transition = rememberInfiniteTransition(label = "rubah_nominal_${style.name}")
+
+    val windPhase by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = (2f * PI).toFloat(),
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 4800, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "nom_wind"
+    )
+
+    val foxCycle by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = (2f * PI).toFloat(),
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = if (style == RubahNominalStyle.MALAM) 4600 else 3200, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "nom_fox"
+    )
+
+    val floatProgress by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 6800, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "nom_float"
+    )
+
+    val sunPulse by transition.animateFloat(
+        initialValue = 0.92f,
+        targetValue = 1.08f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 3600, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "nom_pulse"
+    )
+
+    val stars = remember {
+        listOf(
+            Sparkle(0.32f, 0.16f, 0.2f, 1.8f),
+            Sparkle(0.46f, 0.28f, 1.6f, 1.5f),
+            Sparkle(0.56f, 0.13f, 2.8f, 2.2f),
+            Sparkle(0.65f, 0.32f, 0.9f, 1.6f),
+            Sparkle(0.74f, 0.18f, 3.7f, 1.9f),
+            Sparkle(0.92f, 0.36f, 4.9f, 1.6f),
+            Sparkle(0.42f, 0.44f, 2.1f, 1.4f),
+            Sparkle(0.62f, 0.47f, 5.2f, 1.7f)
+        )
+    }
+
+    val fireflies = remember {
+        listOf(
+            Sparkle(0.54f, 0.48f, 0.3f, 2.6f),
+            Sparkle(0.66f, 0.36f, 1.9f, 2.3f),
+            Sparkle(0.78f, 0.42f, 3.4f, 2.8f),
+            Sparkle(0.90f, 0.50f, 4.6f, 2.2f),
+            Sparkle(0.44f, 0.52f, 2.5f, 2.0f)
+        )
+    }
+
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+        val dpScale = h / 145f
+
+        if (style == RubahNominalStyle.MALAM) {
+            // 1. Cozy starry night indigo-plum gradient
+            drawRect(
+                brush = Brush.verticalGradient(
+                    colors = listOf(
+                        Color(0xFF191C33),
+                        Color(0xFF282242),
+                        Color(0xFF3A2842)
+                    )
+                )
+            )
+
+            // 2. Twinkling stars
+            stars.forEach { (sx, sy, phase, r) ->
+                val twinkle = (sin(windPhase + phase) + 1f) * 0.5f
+                drawCircle(
+                    color = Color(0xFFFFF6D6).copy(alpha = 0.25f + twinkle * 0.65f),
+                    radius = r * dpScale * (0.75f + twinkle * 0.4f),
+                    center = Offset(sx * w, sy * h)
+                )
+            }
+
+            // 3. Glowing crescent moon (top right)
+            val moonCenter = Offset(w * 0.87f, h * 0.23f)
+            val moonR = 13.5f * dpScale
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        Color(0xFFFFEBA8).copy(alpha = 0.40f * sunPulse),
+                        Color.Transparent
+                    ),
+                    center = moonCenter,
+                    radius = moonR * 2.8f * sunPulse
+                ),
+                radius = moonR * 2.8f * sunPulse,
+                center = moonCenter
+            )
+            drawCircle(Color(0xFFFFF2C2), moonR, moonCenter)
+            drawCircle(
+                color = Color(0xFF1E1F3A),
+                radius = moonR * 0.86f,
+                center = Offset(moonCenter.x - moonR * 0.34f, moonCenter.y - moonR * 0.14f)
+            )
+
+            // 4. Rolling dark forest hills behind quick-amount chips
+            val backHill = Path().apply {
+                moveTo(0f, h)
+                lineTo(0f, h * 0.59f)
+                quadraticTo(w * 0.34f, h * 0.51f, w * 0.70f, h * 0.59f)
+                quadraticTo(w * 0.88f, h * 0.63f, w, h * 0.55f)
+                lineTo(w, h)
+                close()
+            }
+            drawPath(backHill, color = Color(0xFF282840))
+
+            // Subtle distant pine silhouettes on left-center horizon
+            drawPineSilhouette(w * 0.60f, h * 0.56f, 0.72f * dpScale, Color(0xFF1E2236))
+            drawPineSilhouette(w * 0.94f, h * 0.56f, 0.85f * dpScale, Color(0xFF1B1E30))
+
+            val frontHill = Path().apply {
+                moveTo(0f, h)
+                lineTo(0f, h * 0.63f)
+                quadraticTo(w * 0.38f, h * 0.56f, w * 0.76f, h * 0.61f)
+                quadraticTo(w * 0.90f, h * 0.63f, w, h * 0.58f)
+                lineTo(w, h)
+                close()
+            }
+            drawPath(
+                frontHill,
+                brush = Brush.verticalGradient(
+                    colors = listOf(Color(0xFF23303A), Color(0xFF171E28)),
+                    startY = h * 0.56f,
+                    endY = h
+                )
+            )
+
+            // 5. Cozy curled-up sleeping fox right above quick-amount chips
+            drawSleepingFox(
+                x = w * 0.77f,
+                groundY = h * 0.605f,
+                scale = (h / 185f).coerceAtMost(w / 360f),
+                foxCycle = foxCycle,
+                sleepProgress = floatProgress
+            )
+
+            // 6. Floating golden fireflies
+            fireflies.forEach { (fx, fy, phase, r) ->
+                val glow = (sin(windPhase * 1.3f + phase) + 1f) * 0.5f
+                val driftX = sin(windPhase * 0.7f + phase) * 8f * dpScale
+                val driftY = cos(windPhase * 0.9f + phase) * 6f * dpScale
+                val pos = Offset(fx * w + driftX, fy * h + driftY)
+                drawCircle(
+                    color = Color(0xFFFFD86B).copy(alpha = 0.14f + glow * 0.25f),
+                    radius = r * 2.4f * dpScale,
+                    center = pos
+                )
+                drawCircle(
+                    color = Color(0xFFFFF0AE).copy(alpha = 0.35f + glow * 0.60f),
+                    radius = r * 0.9f * dpScale,
+                    center = pos
+                )
+            }
+        } else {
+            // FAJAR: Rich emerald forest dusk rising to warm golden sunrise
+            drawRect(
+                brush = Brush.verticalGradient(
+                    colors = listOf(
+                        Color(0xFF1B302F),
+                        Color(0xFF2E4D40),
+                        Color(0xFF8C5D38)
+                    )
+                )
+            )
+
+            // Rising golden sun peeking over the horizon
+            val sunCenter = Offset(w * 0.74f, h * 0.55f)
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        Color(0xFFFFE59E).copy(alpha = 0.72f),
+                        Color(0xFFF5A756).copy(alpha = 0.28f),
+                        Color.Transparent
+                    ),
+                    center = sunCenter,
+                    radius = h * 0.56f * sunPulse
+                ),
+                radius = h * 0.56f * sunPulse,
+                center = sunCenter
+            )
+            drawCircle(
+                color = Color(0xFFFFF3C8).copy(alpha = 0.90f),
+                radius = h * 0.12f,
+                center = sunCenter
+            )
+
+            // Soft warm dawn clouds drifting gently
+            drawCloud(
+                x = ((floatProgress * 0.5f + 0.35f) % 1.3f - 0.15f) * w,
+                y = h * 0.19f,
+                scale = w * 0.00095f,
+                alpha = 0.26f
+            )
+            drawCloud(
+                x = ((floatProgress * 0.35f + 0.78f) % 1.3f - 0.15f) * w,
+                y = h * 0.30f,
+                scale = w * 0.00075f,
+                alpha = 0.20f
+            )
+
+            // Rolling morning hills
+            val backHill = Path().apply {
+                moveTo(0f, h)
+                lineTo(0f, h * 0.58f)
+                quadraticTo(w * 0.36f, h * 0.51f, w * 0.72f, h * 0.58f)
+                quadraticTo(w * 0.88f, h * 0.61f, w, h * 0.54f)
+                lineTo(w, h)
+                close()
+            }
+            drawPath(backHill, color = Color(0xFF335241))
+
+            val frontHill = Path().apply {
+                moveTo(0f, h)
+                lineTo(0f, h * 0.62f)
+                quadraticTo(w * 0.40f, h * 0.55f, w * 0.78f, h * 0.60f)
+                quadraticTo(w * 0.91f, h * 0.62f, w, h * 0.57f)
+                lineTo(w, h)
+                close()
+            }
+            drawPath(
+                frontHill,
+                brush = Brush.verticalGradient(
+                    colors = listOf(Color(0xFF284434), Color(0xFF192D23)),
+                    startY = h * 0.55f,
+                    endY = h
+                )
+            )
+
+            // Small swaying pine beside happy awake fox
+            val sceneScale = (h / 265f).coerceAtMost(w / 460f)
+            drawPineSilhouette(w * 0.92f, h * 0.59f, 1.05f * dpScale, Color(0xFF1F3B2E))
+            withTransform(
+                transformBlock = {
+                    scale(scaleX = -1f, scaleY = 1f, pivot = Offset(w * 0.81f, h * 0.60f))
+                }
+            ) {
+                drawAnimatedFox(
+                    x = w * 0.81f,
+                    groundY = h * 0.60f,
+                    scale = sceneScale,
+                    foxCycle = foxCycle
+                )
+            }
+
+            // Rising golden morning sparkles
+            fireflies.forEach { (sx, _, phase, r) ->
+                val t = (floatProgress + phase / (2f * PI.toFloat())) % 1f
+                val mx = sx * w + sin(t * 2f * PI.toFloat() + phase) * 8f * dpScale
+                val my = h * 0.60f - t * (h * 0.52f)
+                val alpha = sin(t * PI.toFloat()).coerceIn(0f, 1f) * 0.75f
+                drawCircle(
+                    color = Color(0xFFFFEBA8).copy(alpha = alpha),
+                    radius = r * 0.9f * dpScale,
+                    center = Offset(mx, my)
+                )
+            }
+        }
+    }
+}
+
+private fun DrawScope.drawPineSilhouette(x: Float, groundY: Float, scale: Float, color: Color) {
+    val trunk = Path().apply {
+        moveTo(x - 2.5f * scale, groundY + 4f * scale)
+        lineTo(x + 2.5f * scale, groundY + 4f * scale)
+        lineTo(x + 2f * scale, groundY - 12f * scale)
+        lineTo(x - 2f * scale, groundY - 12f * scale)
+        close()
+    }
+    drawPath(trunk, color = color)
+    val layer1 = Path().apply {
+        moveTo(x, groundY - 38f * scale)
+        lineTo(x - 14f * scale, groundY - 10f * scale)
+        lineTo(x + 14f * scale, groundY - 10f * scale)
+        close()
+    }
+    val layer2 = Path().apply {
+        moveTo(x, groundY - 52f * scale)
+        lineTo(x - 11f * scale, groundY - 24f * scale)
+        lineTo(x + 11f * scale, groundY - 24f * scale)
+        close()
+    }
+    drawPath(layer1, color = color)
+    drawPath(layer2, color = color)
+}
+
+private fun DrawScope.drawSleepingFox(
+    x: Float,
+    groundY: Float,
+    scale: Float,
+    foxCycle: Float,
+    sleepProgress: Float
+) {
+    val foxOrange = Color(0xFFE8702A)
+    val foxShade = Color(0xFFC6551B)
+    val foxCream = Color(0xFFFFF6EA)
+    val foxDark = Color(0xFF3E251B)
+    val innerEar = Color(0xFFFFDFC2)
+
+    val breathLift = (sin(foxCycle) * 0.5f + 0.5f) * 2.2f * scale
+    val earTwitchDeg = sin(foxCycle * 2f).coerceAtLeast(0f).let { if (it > 0.85f) (it - 0.85f) * 42f else 0f }
+
+    // Soft ground shadow
+    drawOval(
+        color = Color.Black.copy(alpha = 0.28f),
+        topLeft = Offset(x - 36f * scale, groundY - 4f * scale),
+        size = Size(72f * scale, 10f * scale)
+    )
+
+    // Curled sleeping body
+    drawOval(
+        color = foxOrange,
+        topLeft = Offset(x - 28f * scale, groundY - 24f * scale - breathLift),
+        size = Size(52f * scale, 26f * scale + breathLift * 0.6f)
+    )
+    // Warm shaded back arch
+    drawOval(
+        color = foxShade.copy(alpha = 0.45f),
+        topLeft = Offset(x - 24f * scale, groundY - 23f * scale - breathLift),
+        size = Size(32f * scale, 14f * scale)
+    )
+
+    // Fluffy curled tail wrapped gently across the front
+    val tailWagY = sin(foxCycle) * 1.4f * scale
+    val tailPath = Path().apply {
+        moveTo(x - 22f * scale, groundY - 12f * scale)
+        cubicTo(
+            x - 32f * scale, groundY - 2f * scale + tailWagY,
+            x - 8f * scale, groundY + 4f * scale + tailWagY,
+            x + 12f * scale, groundY - 2f * scale + tailWagY
+        )
+        quadraticTo(
+            x - 2f * scale, groundY - 12f * scale + tailWagY * 0.5f,
+            x - 22f * scale, groundY - 12f * scale
+        )
+        close()
+    }
+    drawPath(tailPath, color = foxOrange)
+
+    // Fluffy white tail tip resting near chin
+    val tipPath = Path().apply {
+        moveTo(x + 2f * scale, groundY - 6f * scale + tailWagY)
+        quadraticTo(x + 14f * scale, groundY - 5f * scale + tailWagY, x + 16f * scale, groundY - 1f * scale + tailWagY)
+        quadraticTo(x + 8f * scale, groundY + 3f * scale + tailWagY, x + 0f * scale, groundY + 0f * scale + tailWagY)
+        close()
+    }
+    drawPath(tipPath, color = foxCream)
+
+    // Sleeping head tucked toward tail
+    val hx = x + 14f * scale
+    val hy = groundY - 15f * scale - breathLift * 0.5f
+
+    // Back ear with soft occasional twitch
+    val earPivot = Offset(hx + 4f * scale, hy - 5f * scale)
+    rotate(degrees = earTwitchDeg, pivot = earPivot) {
+        val backEar = Path().apply {
+            moveTo(hx - 1f * scale, hy - 5f * scale)
+            lineTo(hx + 7f * scale, hy - 19f * scale)
+            lineTo(hx + 10f * scale, hy - 3f * scale)
+            close()
+        }
+        drawPath(backEar, color = foxShade)
+        val backTip = Path().apply {
+            moveTo(hx + 4.5f * scale, hy - 14f * scale)
+            lineTo(hx + 7f * scale, hy - 19f * scale)
+            lineTo(hx + 8.3f * scale, hy - 13f * scale)
+            close()
+        }
+        drawPath(backTip, color = foxDark)
+    }
+
+    // Front ear
+    val frontEar = Path().apply {
+        moveTo(hx - 9f * scale, hy - 3f * scale)
+        lineTo(hx - 7f * scale, hy - 20f * scale)
+        lineTo(hx + 2f * scale, hy - 7f * scale)
+        close()
+    }
+    drawPath(frontEar, color = foxOrange)
+    val frontInner = Path().apply {
+        moveTo(hx - 6.8f * scale, hy - 5.5f * scale)
+        lineTo(hx - 6.0f * scale, hy - 15.5f * scale)
+        lineTo(hx - 0.5f * scale, hy - 7.5f * scale)
+        close()
+    }
+    drawPath(frontInner, color = innerEar)
+    val frontTip = Path().apply {
+        moveTo(hx - 7.6f * scale, hy - 14.5f * scale)
+        lineTo(hx - 7f * scale, hy - 20f * scale)
+        lineTo(hx - 4f * scale, hy - 15.2f * scale)
+        close()
+    }
+    drawPath(frontTip, color = foxDark)
+
+    // Head oval + snout pointing gently down-left over tail
+    drawOval(
+        color = foxOrange,
+        topLeft = Offset(hx - 13f * scale, hy - 8f * scale),
+        size = Size(24f * scale, 16f * scale)
+    )
+    val cheek = Path().apply {
+        moveTo(hx - 12f * scale, hy + 2f * scale)
+        quadraticTo(hx - 2f * scale, hy + 10f * scale, x + 23f * scale, hy + 5f * scale)
+        quadraticTo(hx + 12f * scale, hy - 1f * scale, hx - 12f * scale, hy + 2f * scale)
+        close()
+    }
+    drawPath(cheek, color = foxCream)
+
+    // Button nose
+    drawOval(
+        color = Color(0xFF2B1810),
+        topLeft = Offset(x + 21f * scale, hy + 2.5f * scale),
+        size = Size(4.2f * scale, 3.2f * scale)
+    )
+
+    // Peaceful closed sleeping eye arc
+    val eyeArc = Path().apply {
+        moveTo(hx + 1f * scale, hy - 0.5f * scale)
+        quadraticTo(hx + 4f * scale, hy + 2.4f * scale, hx + 7f * scale, hy - 0.5f * scale)
+    }
+    drawPath(
+        eyeArc,
+        color = Color(0xFF2B1810),
+        style = Stroke(width = 1.6f * scale, cap = StrokeCap.Round)
+    )
+
+    // Floating cozy "z" "Z" rising above sleeping fox
+    listOf(0f, 0.5f).forEach { phaseOffset ->
+        val t = (sleepProgress + phaseOffset) % 1f
+        val alpha = sin(t * PI.toFloat()).coerceIn(0f, 1f) * 0.85f
+        val zSize = (4.5f + t * 3.5f) * scale
+        val zx = hx + 9f * scale + t * 14f * scale + sin(t * 2f * PI.toFloat()) * 2.5f * scale
+        val zy = hy - 18f * scale - t * 22f * scale
+        val zPath = Path().apply {
+            moveTo(zx - zSize * 0.5f, zy - zSize * 0.5f)
+            lineTo(zx + zSize * 0.5f, zy - zSize * 0.5f)
+            lineTo(zx - zSize * 0.5f, zy + zSize * 0.5f)
+            lineTo(zx + zSize * 0.5f, zy + zSize * 0.5f)
+        }
+        drawPath(
+            zPath,
+            color = Color(0xFFFFF0C2).copy(alpha = alpha),
+            style = Stroke(width = 1.4f * scale, cap = StrokeCap.Round)
+        )
+    }
+}
+
 @Preview(showBackground = true, widthDp = 390, heightDp = 800)
 @Composable
 private fun RubahBackgroundPreview() {
@@ -1003,5 +1485,33 @@ private fun RubahSaldoCardPreview() {
             .clip(RoundedCornerShape(28.dp))
     ) {
         RubahSaldoCardBackground()
+    }
+}
+
+@Preview(showBackground = true, widthDp = 360)
+@Composable
+private fun RubahNominalMalamPreview() {
+    Box(
+        Modifier
+            .padding(16.dp)
+            .fillMaxWidth()
+            .height(168.dp)
+            .clip(RoundedCornerShape(26.dp))
+    ) {
+        RubahNominalCardBackground(style = RubahNominalStyle.MALAM)
+    }
+}
+
+@Preview(showBackground = true, widthDp = 360)
+@Composable
+private fun RubahNominalFajarPreview() {
+    Box(
+        Modifier
+            .padding(16.dp)
+            .fillMaxWidth()
+            .height(168.dp)
+            .clip(RoundedCornerShape(26.dp))
+    ) {
+        RubahNominalCardBackground(style = RubahNominalStyle.FAJAR)
     }
 }

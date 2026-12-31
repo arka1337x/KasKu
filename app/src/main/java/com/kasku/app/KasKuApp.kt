@@ -11,6 +11,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -20,6 +23,8 @@ import com.kasku.app.ui.AnggaranScreen
 import com.kasku.app.ui.CurrentLatar
 import com.kasku.app.ui.HomeScreen
 import com.kasku.app.ui.IsiSaldoScreen
+import com.kasku.app.ui.KoiAnimatedBackground
+import com.kasku.app.ui.LautAnimatedBackground
 import com.kasku.app.ui.LocalKasKuTheme
 import com.kasku.app.ui.LoginScreen
 import com.kasku.app.ui.NavMengambang
@@ -27,9 +32,13 @@ import com.kasku.app.ui.PengingatScreen
 import com.kasku.app.ui.ProfilScreen
 import com.kasku.app.ui.RegisterScreen
 import com.kasku.app.ui.RubahAnimatedBackground
+import com.kasku.app.ui.SerigalaAnimatedBackground
 import com.kasku.app.ui.SplashScreen
 import com.kasku.app.ui.TambahScreen
 import com.kasku.app.ui.TransferScreen
+import com.kasku.app.ui.rememberKoiPondTouchController
+import com.kasku.app.ui.rememberLautOceanTouchController
+import com.kasku.app.ui.rememberSerigalaNightTouchController
 
 @Composable
 fun KasKuApp(vm: KasViewModel) {
@@ -40,12 +49,89 @@ fun KasKuApp(vm: KasViewModel) {
     var showSplash by remember { mutableStateOf(true) }
 
     val isRubahTheme = LocalKasKuTheme.current.id == "Rubah"
+    val isLautTheme = LocalKasKuTheme.current.id == "Laut"
+    val isSerigalaTheme = LocalKasKuTheme.current.id == "Serigala"
+    val isKoiTheme = LocalKasKuTheme.current.id == "Koi"
+    val koiTouchController = rememberKoiPondTouchController()
+    val lautTouchController = rememberLautOceanTouchController()
+    val serigalaTouchController = rememberSerigalaNightTouchController()
 
-    Box(Modifier.fillMaxSize().background(CurrentLatar)) {
+    val passiveThemeTapModifier = if (isKoiTheme || isLautTheme || isSerigalaTheme) {
+        Modifier.pointerInput(
+            isKoiTheme,
+            isLautTheme,
+            isSerigalaTheme,
+            koiTouchController,
+            lautTouchController,
+            serigalaTouchController
+        ) {
+            val touchSlop = viewConfiguration.touchSlop
+            awaitPointerEventScope {
+                var downPos: Offset? = null
+                var downTimeMs = 0L
+                var movedTooFar = false
+                while (true) {
+                    val event = awaitPointerEvent(PointerEventPass.Initial)
+                    val changes = event.changes
+                    if (changes.size != 1) {
+                        downPos = null
+                        movedTooFar = true
+                        continue
+                    }
+                    val c = changes[0]
+                    if (c.pressed && !c.previousPressed) {
+                        downPos = c.position
+                        downTimeMs = c.uptimeMillis
+                        movedTooFar = false
+                    } else if (c.pressed) {
+                        val start = downPos
+                        if (start != null && !movedTooFar && (c.position - start).getDistance() > touchSlop) {
+                            movedTooFar = true
+                        }
+                    } else if (c.previousPressed) {
+                        val start = downPos
+                        val elapsed = c.uptimeMillis - downTimeMs
+                        if (start != null && !movedTooFar && elapsed <= viewConfiguration.longPressTimeoutMillis) {
+                            // Passive observation only: never consume pointer events so UI keeps working identically
+                            when {
+                                isKoiTheme -> koiTouchController.notifyTap(c.position)
+                                isLautTheme -> lautTouchController.notifyTap(c.position)
+                                isSerigalaTheme -> serigalaTouchController.notifyTap(c.position)
+                            }
+                        }
+                        downPos = null
+                        movedTooFar = false
+                    }
+                }
+            }
+        }
+    } else {
+        Modifier
+    }
+
+    Box(Modifier.fillMaxSize().background(CurrentLatar).then(passiveThemeTapModifier)) {
         if (isRubahTheme) {
             RubahAnimatedBackground(
                 modifier = Modifier.fillMaxSize(),
-                showTreeAndFox = route != "home"
+                showTreeAndFox = route in listOf("anggaran", "pengingat", "profil")
+            )
+        } else if (isLautTheme) {
+            LautAnimatedBackground(
+                modifier = Modifier.fillMaxSize(),
+                showCreatures = true,
+                touchController = lautTouchController
+            )
+        } else if (isSerigalaTheme) {
+            SerigalaAnimatedBackground(
+                modifier = Modifier.fillMaxSize(),
+                showWolfAndHills = route in listOf("anggaran", "pengingat", "profil"),
+                touchController = serigalaTouchController
+            )
+        } else if (isKoiTheme) {
+            KoiAnimatedBackground(
+                modifier = Modifier.fillMaxSize(),
+                showCreatures = true,
+                touchController = koiTouchController
             )
         }
         NavHost(

@@ -155,7 +155,7 @@ fun ProfilScreen(vm: KasViewModel, onKeluar: () -> Unit) {
 
         Spacer(Modifier.height(12.dp))
         Text(namaTampil, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
-        Text(email, fontSize = 13.sp, color = Abu)
+        Text(email, fontSize = 13.sp, color = CurrentAbu)
 
         if (bio.isNotEmpty()) {
             Spacer(Modifier.height(6.dp))
@@ -193,12 +193,12 @@ fun ProfilScreen(vm: KasViewModel, onKeluar: () -> Unit) {
                     Spacer(Modifier.width(6.dp))
                     Text("Target: $targetNama", fontWeight = FontWeight.Bold, fontSize = 13.sp)
                 }
-                Text("${rpSingkat(terkumpul)} / ${rpSingkat(targetNominal)}", fontSize = 13.sp, color = Abu)
+                Text("${rpSingkat(terkumpul)} / ${rpSingkat(targetNominal)}", fontSize = 13.sp, color = CurrentAbu)
             }
             Spacer(Modifier.height(10.dp))
             Progres(if (targetNominal > 0) terkumpul.toFloat() / targetNominal else 0f, CurrentHijau)
             Spacer(Modifier.height(4.dp))
-            Text("Klik untuk ubah target tabungan", fontSize = 10.sp, color = Abu, modifier = Modifier.align(Alignment.End))
+            Text("Klik untuk ubah target tabungan", fontSize = 10.sp, color = CurrentAbu, modifier = Modifier.align(Alignment.End))
         }
 
         Spacer(Modifier.height(14.dp))
@@ -219,7 +219,7 @@ fun ProfilScreen(vm: KasViewModel, onKeluar: () -> Unit) {
             }
             Spacer(Modifier.height(8.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text("Sisa ($filterRekap)", fontSize = 13.sp, color = Abu)
+                Text("Sisa ($filterRekap)", fontSize = 13.sp, color = CurrentAbu)
                 Text(rp(rRekap.sisa), fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, color = if (rRekap.sisa >= 0) CurrentHijau else Color.Red)
             }
             Spacer(Modifier.height(10.dp))
@@ -591,7 +591,7 @@ private fun DialogRekapCatatan(
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Column {
                     Text("Rekap Catatan Transaksi", fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
-                    Text("Total ${trxList.size} catatan tersimpan", fontSize = 12.sp, color = Abu)
+                    Text("Total ${trxList.size} catatan tersimpan", fontSize = 12.sp, color = CurrentAbu)
                 }
                 IconButton(onClick = onTutup) {
                     Icon(Icons.Outlined.Close, "Tutup")
@@ -604,7 +604,7 @@ private fun DialogRekapCatatan(
                     value = query,
                     onValueChange = { query = it },
                     placeholder = { Text("Cari catatan, kategori, akun...") },
-                    leadingIcon = { Icon(Icons.Outlined.Search, null, tint = Abu) },
+                    leadingIcon = { Icon(Icons.Outlined.Search, null, tint = CurrentAbu) },
                     trailingIcon = if (query.isNotEmpty()) {
                         { IconButton(onClick = { query = "" }) { Icon(Icons.Outlined.Close, "Hapus") } }
                     } else null,
@@ -642,7 +642,7 @@ private fun DialogRekapCatatan(
                     ) {
                         Text(
                             if (query.isNotEmpty()) "Tidak ada catatan yang cocok." else "Belum ada riwayat catatan.",
-                            color = Abu, fontSize = 13.sp
+                            color = CurrentAbu, fontSize = 13.sp
                         )
                     }
                 } else {
@@ -873,7 +873,7 @@ private fun DialogEditTarget(
 private fun Stat(v: String, l: String, modifier: Modifier) {
     Kartu(modifier) {
         Text(v, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
-        Text(l, fontSize = 11.sp, color = Abu, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+        Text(l, fontSize = 11.sp, color = CurrentAbu, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
     }
 }
 
@@ -912,7 +912,7 @@ private fun DialogEditJadwalKiriman(
         title = { Text("Atur Jadwal Kiriman") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("Pilih Frekuensi:", fontSize = 13.sp, color = Abu, fontWeight = FontWeight.Bold)
+                Text("Pilih Frekuensi:", fontSize = 13.sp, color = CurrentAbu, fontWeight = FontWeight.Bold)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     PilihChip("Bulanan", tipe == "bulanan") { tipe = "bulanan"; if ((nilaiStr.toIntOrNull() ?: 1) > 28) nilaiStr = "1" }
                     PilihChip("Mingguan", tipe == "mingguan") { tipe = "mingguan"; if ((nilaiStr.toIntOrNull() ?: 1) > 7) nilaiStr = "1" }
@@ -920,7 +920,7 @@ private fun DialogEditJadwalKiriman(
                 Spacer(Modifier.height(4.dp))
                 Text(
                     if (tipe == "bulanan") "Pilih Tanggal (1 - 28):" else "Pilih Hari (1: Senin, 2: Selasa, ..., 7: Minggu):",
-                    fontSize = 13.sp, color = Abu, fontWeight = FontWeight.Bold
+                    fontSize = 13.sp, color = CurrentAbu, fontWeight = FontWeight.Bold
                 )
                 OutlinedTextField(
                     value = nilaiStr,

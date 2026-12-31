@@ -61,7 +61,7 @@ fun AnggaranScreen(vm: KasViewModel) {
                     Text(
                         if (hemat) "Batas harian ${rp(batasHarian)} sampai kiriman datang ($hari hari lagi)."
                         else "Aktifkan untuk lihat batas pengeluaran harianmu.",
-                        fontSize = 12.sp, color = Abu, lineHeight = 17.sp
+                        fontSize = 12.sp, color = CurrentAbu, lineHeight = 17.sp
                     )
                 }
                 Switch(
