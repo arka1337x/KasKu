@@ -340,14 +340,14 @@ fun PanduanDialog(
                                     Spacer(Modifier.height(10.dp))
                                     Surface(
                                         shape = RoundedCornerShape(12.dp),
-                                        color = Color(0xFFF3F4EF),
+                                        color = CurrentLatar,
                                         modifier = Modifier.fillMaxWidth()
                                     ) {
                                         Text(
                                             text = step.tips,
                                             fontSize = 12.sp,
                                             fontWeight = FontWeight.SemiBold,
-                                            color = Ink,
+                                            color = CurrentInk,
                                             modifier = Modifier.padding(10.dp)
                                         )
                                     }

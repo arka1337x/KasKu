@@ -668,7 +668,7 @@ private fun DialogRekapCatatan(
 @Composable
 private fun MiniStatRekap(label: String, nilai: String, modifier: Modifier) {
     val isDark = LocalKasKuTheme.current.isDarkLatar
-    Column(modifier.clip(RoundedCornerShape(14.dp)).background(if (isDark) Color(0xFF27272A) else Color(0xFFF3F4EF)).padding(12.dp, 10.dp)) {
+    Column(modifier.clip(RoundedCornerShape(14.dp)).background(if (isDark) Color(0xFF27272A) else CurrentLatar).padding(12.dp, 10.dp)) {
         Text(label, color = CurrentTextSecondary, fontSize = 12.sp)
         Text(nilai, color = CurrentTextPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
     }
@@ -953,7 +953,7 @@ private fun DialogEditTema(
     onTutup: () -> Unit
 ) {
     val isDark = LocalKasKuTheme.current.isDarkLatar
-    val unselectedCardBg = if (isDark) Color(0xFF27272A) else Color(0xFFF3F4EF)
+    val unselectedCardBg = if (isDark) Color(0xFF27272A) else CurrentLatar
     val unselectedTextColor = if (isDark) Color.White else CurrentInk
 
     AlertDialog(

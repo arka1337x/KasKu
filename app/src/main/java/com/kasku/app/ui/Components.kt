@@ -29,6 +29,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kasku.app.rpSingkat
@@ -56,12 +57,15 @@ data class TemaData(
 
 object DaftarTema {
     val mint = TemaData("Mint", "Fresh Mint (Default)", Color(0xFF0E1F19), Color(0xFFC8F169), Color(0xFF0F7B5F), Color(0xFFF3F4EF))
+    val ocean = TemaData("Ocean", "Ocean Aesthetic (Terang)", Color(0xFF00002A), Color(0xFF7CAAD6), Color(0xFF1A3F75), Color(0xFFE4ECF5))
+    val calm = TemaData("Calm", "Calm Sage (Warm Cream)", Color(0xFF34463A), Color(0xFFA7B8A7), Color(0xFF556E5D), Color(0xFFF4EFE8))
+    val plum = TemaData("Plum", "Plum System (Aesthetic Lilac)", Color(0xFF4B2E52), Color(0xFFA78CAB), Color(0xFF6E4374), Color(0xFFF7F2F6))
     val dark = TemaData("Dark", "Cyber Dark (Mode Gelap)", Color(0xFF18181B), Color(0xFF22C55E), Color(0xFF16A34A), Color(0xFF09090B), isDarkLatar = true)
     val crimson = TemaData("Crimson", "Crimson Red (Neon Coral)", Color(0xFF1F222A), Color(0xFFFF3B5C), Color(0xFFE11D48), Color(0xFF181A20), isDarkLatar = true)
 
-    val semua = listOf(mint, dark, crimson)
+    val semua = listOf(mint, ocean, calm, plum, dark, crimson)
 
-    fun get(id: String): TemaData = semua.firstOrNull { it.id == id } ?: mint
+    fun get(id: String): TemaData = semua.firstOrNull { it.id.equals(id, ignoreCase = true) } ?: mint
 }
 
 val LocalKasKuTheme = staticCompositionLocalOf { DaftarTema.mint }
@@ -186,7 +190,6 @@ fun BarisKategori(k: String, terpakai: Long, batas: Long, onClick: (() -> Unit)?
 @Composable
 fun PilihChip(teks: String, aktif: Boolean, onClick: () -> Unit) {
     val isDark = LocalKasKuTheme.current.isDarkLatar
-    val temaId = LocalKasKuTheme.current.id
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(22.dp),
@@ -196,7 +199,7 @@ fun PilihChip(teks: String, aktif: Boolean, onClick: () -> Unit) {
         Box(Modifier.heightIn(min = 44.dp).padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
             Text(
                 teks,
-                color = if (aktif) (if (temaId == "mint") Color(0xFF0E1F19) else Color.White) else CurrentTextPrimary,
+                color = if (aktif) (if (!isDark) CurrentInk else Color.White) else CurrentTextPrimary,
                 fontWeight = FontWeight.ExtraBold,
                 fontSize = 13.sp
             )
@@ -329,6 +332,75 @@ fun NavMengambang(route: String?, onNav: (String) -> Unit, onTambah: () -> Unit,
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun OceanThemePreview() {
+    KasKuTheme(namaTema = "Ocean") {
+        Surface(modifier = Modifier.fillMaxWidth(), color = CurrentLatar) {
+            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                Judul("Ocean Aesthetic", "Sample Tema Terang Estetik")
+                Kartu {
+                    Text("Kartu Utama KasKu", fontWeight = FontWeight.Bold, color = CurrentTextPrimary)
+                    Text("Subteks tema estetik ocean blue", color = CurrentTextSecondary, fontSize = 12.sp)
+                    Spacer(Modifier.height(8.dp))
+                    Progres(p = 0.65f, warna = CurrentLime)
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    PilihChip("Semua", true) {}
+                    PilihChip("Pengeluaran", false) {}
+                }
+                TombolUtama("Simpan Transaksi") {}
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun CalmThemePreview() {
+    KasKuTheme(namaTema = "Calm") {
+        Surface(modifier = Modifier.fillMaxWidth(), color = CurrentLatar) {
+            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                Judul("Calm Sage", "Warm Cream & Sage Green")
+                Kartu {
+                    Text("Kartu Utama KasKu", fontWeight = FontWeight.Bold, color = CurrentTextPrimary)
+                    Text("Subteks tema estetik calm sage", color = CurrentTextSecondary, fontSize = 12.sp)
+                    Spacer(Modifier.height(8.dp))
+                    Progres(p = 0.72f, warna = CurrentLime)
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    PilihChip("Semua", true) {}
+                    PilihChip("Pengeluaran", false) {}
+                }
+                TombolUtama("Simpan Transaksi") {}
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun PlumThemePreview() {
+    KasKuTheme(namaTema = "Plum") {
+        Surface(modifier = Modifier.fillMaxWidth(), color = CurrentLatar) {
+            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                Judul("Plum System", "Soft Lilac & Deep Plum Purple")
+                Kartu {
+                    Text("Kartu Utama KasKu", fontWeight = FontWeight.Bold, color = CurrentTextPrimary)
+                    Text("Subteks tema estetik plum lilac", color = CurrentTextSecondary, fontSize = 12.sp)
+                    Spacer(Modifier.height(8.dp))
+                    Progres(p = 0.80f, warna = CurrentLime)
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    PilihChip("Semua", true) {}
+                    PilihChip("Pengeluaran", false) {}
+                }
+                TombolUtama("Simpan Transaksi") {}
             }
         }
     }

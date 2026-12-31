@@ -108,7 +108,7 @@ fun HomeScreen(vm: KasViewModel, onIsiSaldo: () -> Unit) {
                 }
                 Text(rp(r.sisa), color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.ExtraBold)
                 Spacer(Modifier.height(10.dp))
-                Progres(if (r.masuk > 0) r.keluar.toFloat() / r.masuk else 0f, CurrentLime, Color(0xFF2A3C34))
+                Progres(if (r.masuk > 0) r.keluar.toFloat() / r.masuk else 0f, CurrentLime, Color.White.copy(alpha = 0.2f))
                 Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     MiniStat("Masuk", rp(r.masuk), Modifier.weight(1f))
@@ -177,7 +177,7 @@ private fun MiniStat(label: String, nilai: String, modifier: Modifier) {
     val isDark = LocalKasKuTheme.current.isDarkLatar
     Column(
         modifier.clip(RoundedCornerShape(14.dp))
-            .background(if (isDark) Color(0xFF27272A) else Color(0xFF1B2E26))
+            .background(if (isDark) Color(0xFF27272A) else Color.White.copy(alpha = 0.12f))
             .padding(12.dp, 10.dp)
     ) {
         Text(label, color = Color(0xFFB9C6BF), fontSize = 12.sp)
@@ -188,7 +188,7 @@ private fun MiniStat(label: String, nilai: String, modifier: Modifier) {
 @Composable
 private fun MiniAkun(label: String, nilai: String, modifier: Modifier) {
     val isDark = LocalKasKuTheme.current.isDarkLatar
-    Column(modifier.clip(RoundedCornerShape(14.dp)).background(if (isDark) Color(0xFF27272A) else Color(0xFFF3F4EF)).padding(8.dp, 8.dp)) {
+    Column(modifier.clip(RoundedCornerShape(14.dp)).background(if (isDark) Color(0xFF27272A) else CurrentLatar).padding(8.dp, 8.dp)) {
         Text(label, color = CurrentTextSecondary, fontSize = 10.sp, maxLines = 1)
         Text(nilai, color = CurrentTextPrimary, fontWeight = FontWeight.Bold, fontSize = 11.sp, maxLines = 1)
     }
