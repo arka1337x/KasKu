@@ -93,7 +93,7 @@ private val daftarStepTour = listOf(
         targetXFraction = 0.5f,
         targetWidthFraction = 0.90f,
         targetHeightDp = 86f,
-        isCircleSpotlight = false,
+         isCircleSpotlight = false,
         tips = "💡 Saldo dompet tunai dan e-wallet dipisah agar catatan HP pas dengan uang di dompet."
     ),
     StepSpotlight(
