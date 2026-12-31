@@ -52,7 +52,8 @@ data class TemaData(
     val lime: Color,
     val hijau: Color,
     val latar: Color,
-    val isDarkLatar: Boolean = false
+    val isDarkLatar: Boolean = false,
+    val isAnimated: Boolean = false
 )
 
 object DaftarTema {
@@ -62,8 +63,18 @@ object DaftarTema {
     val plum = TemaData("Plum", "Plum System (Aesthetic Lilac)", Color(0xFF4B2E52), Color(0xFFA78CAB), Color(0xFF6E4374), Color(0xFFF7F2F6))
     val dark = TemaData("Dark", "Cyber Dark (Mode Gelap)", Color(0xFF18181B), Color(0xFF22C55E), Color(0xFF16A34A), Color(0xFF09090B), isDarkLatar = true)
     val crimson = TemaData("Crimson", "Crimson Red (Neon Coral)", Color(0xFF1F222A), Color(0xFFFF3B5C), Color(0xFFE11D48), Color(0xFF181A20), isDarkLatar = true)
+    val rubah = TemaData(
+        id = "Rubah",
+        nama = "Rubah Senja (Animasi)",
+        ink = Color(0xFF332018),
+        lime = Color(0xFFE8702A),
+        hijau = Color(0xFF4E7A48),
+        latar = Color(0xFFFDF3E7),
+        isDarkLatar = false,
+        isAnimated = true
+    )
 
-    val semua = listOf(mint, ocean, calm, plum, dark, crimson)
+    val semua = listOf(mint, ocean, calm, plum, dark, crimson, rubah)
 
     fun get(id: String): TemaData = semua.firstOrNull { it.id.equals(id, ignoreCase = true) } ?: mint
 }
@@ -78,7 +89,11 @@ val CurrentHijauMuda: Color @Composable get() = LocalKasKuTheme.current.hijau.co
 
 val CurrentTextPrimary: Color @Composable get() = if (LocalKasKuTheme.current.isDarkLatar) Color.White else LocalKasKuTheme.current.ink
 val CurrentTextSecondary: Color @Composable get() = if (LocalKasKuTheme.current.isDarkLatar) Color(0xFFA1A1AA) else Abu
-val CurrentCardBg: Color @Composable get() = if (LocalKasKuTheme.current.isDarkLatar) Color(0xFF1F222A) else Color.White
+val CurrentCardBg: Color @Composable get() = when {
+    LocalKasKuTheme.current.isDarkLatar -> Color(0xFF1F222A)
+    LocalKasKuTheme.current.isAnimated -> Color.White.copy(alpha = 0.80f)
+    else -> Color.White
+}
 val CurrentAmber: Color @Composable get() = if (LocalKasKuTheme.current.isDarkLatar) Color(0xFFF59E0B) else Amber
 val CurrentAmberMuda: Color @Composable get() = if (LocalKasKuTheme.current.isDarkLatar) Color(0xFF78350F) else AmberMuda
 

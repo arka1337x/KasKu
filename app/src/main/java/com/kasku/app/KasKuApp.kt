@@ -20,11 +20,13 @@ import com.kasku.app.ui.AnggaranScreen
 import com.kasku.app.ui.CurrentLatar
 import com.kasku.app.ui.HomeScreen
 import com.kasku.app.ui.IsiSaldoScreen
+import com.kasku.app.ui.LocalKasKuTheme
 import com.kasku.app.ui.LoginScreen
 import com.kasku.app.ui.NavMengambang
 import com.kasku.app.ui.PengingatScreen
 import com.kasku.app.ui.ProfilScreen
 import com.kasku.app.ui.RegisterScreen
+import com.kasku.app.ui.RubahAnimatedBackground
 import com.kasku.app.ui.SplashScreen
 import com.kasku.app.ui.TambahScreen
 import com.kasku.app.ui.TransferScreen
@@ -37,7 +39,15 @@ fun KasKuApp(vm: KasViewModel) {
     val isReady by vm.isDataReady.collectAsStateWithLifecycle()
     var showSplash by remember { mutableStateOf(true) }
 
+    val isRubahTheme = LocalKasKuTheme.current.id == "Rubah"
+
     Box(Modifier.fillMaxSize().background(CurrentLatar)) {
+        if (isRubahTheme) {
+            RubahAnimatedBackground(
+                modifier = Modifier.fillMaxSize(),
+                showTreeAndFox = route != "home"
+            )
+        }
         NavHost(
             navController = nav,
             startDestination = if (vm.prefs.sudahLogin) "home" else "login",

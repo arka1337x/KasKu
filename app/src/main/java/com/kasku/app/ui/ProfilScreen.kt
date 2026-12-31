@@ -960,7 +960,12 @@ private fun DialogEditTema(
         onDismissRequest = onTutup,
         title = { Text("Pilih Tema Aplikasi", fontWeight = FontWeight.Bold, color = CurrentTextPrimary) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+            ) {
                 Text("Pilih warna tema KasKu sesuai selera kamu:", fontSize = 12.sp, color = CurrentTextSecondary)
                 Spacer(Modifier.height(4.dp))
                 DaftarTema.semua.forEach { tema ->

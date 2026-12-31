@@ -91,28 +91,58 @@ fun HomeScreen(vm: KasViewModel, onIsiSaldo: () -> Unit) {
             }
         }
         Spacer(Modifier.height(16.dp))
+        val isRubah = LocalKasKuTheme.current.id == "Rubah"
 
-        Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp), color = CurrentInk) {
-            Column(Modifier.padding(20.dp)) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text("Sisa uang bulan ini", color = Color(0xFFB9C6BF), fontSize = 13.sp, modifier = Modifier.weight(1f))
-                    Button(
-                        onClick = onIsiSaldo,
-                        colors = ButtonDefaults.buttonColors(containerColor = CurrentLime, contentColor = CurrentInk),
-                        modifier = Modifier.height(44.dp)
-                    ) {
-                        Icon(Icons.Outlined.Add, null, Modifier.size(16.dp))
-                        Spacer(Modifier.width(4.dp))
-                        Text("Isi saldo", fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
-                    }
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(28.dp),
+            color = if (isRubah) Color(0xFFFCDAB4) else CurrentInk,
+            shadowElevation = if (isRubah) 4.dp else 0.dp
+        ) {
+            Box(Modifier.fillMaxWidth()) {
+                if (isRubah) {
+                    RubahSaldoCardBackground(modifier = Modifier.matchParentSize())
                 }
-                Text(rp(r.sisa), color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.ExtraBold)
-                Spacer(Modifier.height(10.dp))
-                Progres(if (r.masuk > 0) r.keluar.toFloat() / r.masuk else 0f, CurrentLime, Color.White.copy(alpha = 0.2f))
-                Spacer(Modifier.height(10.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    MiniStat("Masuk", rp(r.masuk), Modifier.weight(1f))
-                    MiniStat("Keluar", rp(r.keluar), Modifier.weight(1f))
+                Column(Modifier.padding(20.dp)) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            "Sisa uang bulan ini",
+                            color = if (isRubah) Color(0xFF4A2E1E) else Color(0xFFB9C6BF),
+                            fontSize = 13.sp,
+                            fontWeight = if (isRubah) FontWeight.SemiBold else FontWeight.Normal,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Button(
+                            onClick = onIsiSaldo,
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = CurrentLime,
+                                contentColor = if (isRubah) Color.White else CurrentInk
+                            ),
+                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp),
+                            modifier = Modifier.height(if (isRubah) 38.dp else 44.dp)
+                        ) {
+                            Icon(Icons.Outlined.Add, null, Modifier.size(16.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text("Isi saldo", fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
+                        }
+                    }
+                    Text(
+                        rp(r.sisa),
+                        color = if (isRubah) Color(0xFF332018) else Color.White,
+                        fontSize = if (isRubah) 30.sp else 34.sp,
+                        fontWeight = FontWeight.ExtraBold
+                    )
+                    Spacer(Modifier.height(if (isRubah) 46.dp else 10.dp))
+                    Progres(
+                        if (r.masuk > 0) r.keluar.toFloat() / r.masuk else 0f,
+                        CurrentLime,
+                        if (isRubah) Color.White.copy(alpha = 0.35f) else Color.White.copy(alpha = 0.2f)
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        MiniStat("Masuk", rp(r.masuk), Modifier.weight(1f), isRubah = isRubah)
+                        MiniStat("Keluar", rp(r.keluar), Modifier.weight(1f), isRubah = isRubah)
+                    }
                 }
             }
         }
@@ -173,14 +203,20 @@ fun HomeScreen(vm: KasViewModel, onIsiSaldo: () -> Unit) {
 }
 
 @Composable
-private fun MiniStat(label: String, nilai: String, modifier: Modifier) {
+private fun MiniStat(label: String, nilai: String, modifier: Modifier, isRubah: Boolean = false) {
     val isDark = LocalKasKuTheme.current.isDarkLatar
     Column(
         modifier.clip(RoundedCornerShape(14.dp))
-            .background(if (isDark) Color(0xFF27272A) else Color.White.copy(alpha = 0.12f))
+            .background(
+                when {
+                    isRubah -> Color(0xFF2D3F1F).copy(alpha = 0.56f)
+                    isDark -> Color(0xFF27272A)
+                    else -> Color.White.copy(alpha = 0.12f)
+                }
+            )
             .padding(12.dp, 10.dp)
     ) {
-        Text(label, color = Color(0xFFB9C6BF), fontSize = 12.sp)
+        Text(label, color = if (isRubah) Color(0xFFE7F0DB) else Color(0xFFB9C6BF), fontSize = 12.sp)
         Text(nilai, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
     }
 }
