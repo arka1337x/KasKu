@@ -1,6 +1,10 @@
 package com.kasku.app
 
+import android.content.Context
+import android.net.Uri
 import com.kasku.app.data.Transaksi
+import java.io.File
+import java.io.FileOutputStream
 import java.text.NumberFormat
 import java.time.Instant
 import java.time.LocalDate
@@ -9,6 +13,29 @@ import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.util.Calendar
 import java.util.Locale
+
+fun simpanFotoProfil(context: Context, uri: Uri): String? {
+    return try {
+        val inputStream = context.contentResolver.openInputStream(uri) ?: return null
+        val file = File(context.filesDir, "profile_avatar.jpg")
+        FileOutputStream(file).use { output ->
+            inputStream.copyTo(output)
+        }
+        file.absolutePath
+    } catch (e: Exception) {
+        e.printStackTrace()
+        null
+    }
+}
+
+fun hapusFotoProfil(context: Context) {
+    try {
+        val file = File(context.filesDir, "profile_avatar.jpg")
+        if (file.exists()) file.delete()
+    } catch (e: Exception) {
+        e.printStackTrace()
+    }
+}
 
 object Tipe {
     const val MASUK = "MASUK"

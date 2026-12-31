@@ -12,6 +12,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import android.graphics.BitmapFactory
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.automirrored.outlined.Logout
@@ -20,8 +25,10 @@ import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Code
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.outlined.Savings
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.*
@@ -30,14 +37,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogProperties
+import java.io.File
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kasku.app.*
 import com.kasku.app.data.Transaksi
@@ -51,6 +62,7 @@ fun ProfilScreen(vm: KasViewModel, onKeluar: () -> Unit) {
     var namaLengkap by remember { mutableStateOf(vm.prefs.namaLengkap) }
     var bio by remember { mutableStateOf(vm.prefs.bio) }
     var avatarWarna by remember { mutableStateOf(vm.prefs.avatarWarna) }
+    var avatarPath by remember { mutableStateOf(vm.prefs.avatarPath) }
     var targetNama by remember { mutableStateOf(vm.prefs.targetNama) }
     var targetNominal by remember { mutableLongStateOf(vm.prefs.targetNominal) }
     var tgl by remember { mutableIntStateOf(vm.prefs.tanggalKiriman) }
@@ -83,6 +95,15 @@ fun ProfilScreen(vm: KasViewModel, onKeluar: () -> Unit) {
 
     val terkumpul = r.sisa.coerceAtLeast(0)
 
+    val avatarBitmap = remember(avatarPath) {
+        avatarPath?.let { path ->
+            val file = File(path)
+            if (file.exists()) {
+                BitmapFactory.decodeFile(file.absolutePath)?.asImageBitmap()
+            } else null
+        }
+    }
+
     Column(
         Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -103,12 +124,21 @@ fun ProfilScreen(vm: KasViewModel, onKeluar: () -> Unit) {
                     .background(getAvatarBgColor(avatarWarna)),
                 contentAlignment = Alignment.Center
             ) {
-                Text(
-                    namaTampil.take(1).uppercase(),
-                    fontSize = 38.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = getAvatarFgColor(avatarWarna)
-                )
+                if (avatarBitmap != null) {
+                    Image(
+                        bitmap = avatarBitmap,
+                        contentDescription = "Foto Profil",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize().clip(CircleShape)
+                    )
+                } else {
+                    Text(
+                        namaTampil.take(1).uppercase(),
+                        fontSize = 38.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = getAvatarFgColor(avatarWarna)
+                    )
+                }
             }
             Box(
                 Modifier
@@ -273,19 +303,22 @@ fun ProfilScreen(vm: KasViewModel, onKeluar: () -> Unit) {
         )
     }
 
-    // Dialog Edit Profil (Nama, Bio, & Warna Avatar)
+    // Dialog Edit Profil (Nama, Bio, Warna Avatar, & Foto Profil)
     if (dialogEditProfil) {
         DialogEditProfil(
             namaAwal = namaLengkap,
             bioAwal = bio,
             warnaAwal = avatarWarna,
-            onSimpan = { n, b, w ->
+            avatarPathAwal = avatarPath,
+            onSimpan = { n, b, w, p ->
                 namaLengkap = n
                 bio = b
                 avatarWarna = w
+                avatarPath = p
                 vm.prefs.namaLengkap = n
                 vm.prefs.bio = b
                 vm.prefs.avatarWarna = w
+                vm.prefs.avatarPath = p
                 dialogEditProfil = false
             },
             onBatal = { dialogEditProfil = false }
@@ -645,19 +678,99 @@ private fun DialogEditProfil(
     namaAwal: String,
     bioAwal: String,
     warnaAwal: String,
-    onSimpan: (String, String, String) -> Unit,
+    avatarPathAwal: String?,
+    onSimpan: (String, String, String, String?) -> Unit,
     onBatal: () -> Unit
 ) {
+    val ctx = LocalContext.current
     var n by remember { mutableStateOf(namaAwal) }
     var b by remember { mutableStateOf(bioAwal) }
     var w by remember { mutableStateOf(warnaAwal) }
+    var currentAvatarPath by remember { mutableStateOf(avatarPathAwal) }
     val opsiWarna = listOf("Lime", "Hijau", "Biru", "Amber", "Ink")
+
+    val photoPickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri: Uri? ->
+        uri?.let {
+            val path = simpanFotoProfil(ctx, it)
+            if (path != null) {
+                currentAvatarPath = path
+            }
+        }
+    }
+
+    val previewBitmap = remember(currentAvatarPath) {
+        currentAvatarPath?.let { path ->
+            val file = File(path)
+            if (file.exists()) {
+                BitmapFactory.decodeFile(file.absolutePath)?.asImageBitmap()
+            } else null
+        }
+    }
 
     AlertDialog(
         onDismissRequest = onBatal,
-        title = { Text("Custom Profil", fontWeight = FontWeight.Bold) },
+        title = { Text("Edit Profil", fontWeight = FontWeight.Bold, color = CurrentTextPrimary) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
+            ) {
+                // Photo Preview & Picker
+                Box(
+                    Modifier
+                        .size(80.dp)
+                        .clip(CircleShape)
+                        .background(getAvatarBgColor(w))
+                        .clickable { photoPickerLauncher.launch("image/*") },
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (previewBitmap != null) {
+                        Image(
+                            bitmap = previewBitmap,
+                            contentDescription = "Preview Foto",
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize().clip(CircleShape)
+                        )
+                    } else {
+                        Text(
+                            n.ifBlank { "K" }.take(1).uppercase(),
+                            fontSize = 32.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = getAvatarFgColor(w)
+                        )
+                    }
+                }
+
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(
+                        onClick = { photoPickerLauncher.launch("image/*") },
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Icon(Icons.Outlined.PhotoCamera, null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Pilih Foto", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    }
+
+                    if (currentAvatarPath != null) {
+                        OutlinedButton(
+                            onClick = {
+                                hapusFotoProfil(ctx)
+                                currentAvatarPath = null
+                            },
+                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.Red)
+                        ) {
+                            Icon(Icons.Outlined.Delete, null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text("Hapus", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+
                 OutlinedTextField(
                     value = n,
                     onValueChange = { n = it },
@@ -665,6 +778,7 @@ private fun DialogEditProfil(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
+
                 OutlinedTextField(
                     value = b,
                     onValueChange = { b = it },
@@ -673,8 +787,9 @@ private fun DialogEditProfil(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
-                Text("Warna Avatar:", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Abu)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+
+                Text("Warna Tema Avatar (Inisial):", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = CurrentTextSecondary, modifier = Modifier.align(Alignment.Start))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.align(Alignment.Start)) {
                     opsiWarna.forEach { o ->
                         val bg = getAvatarBgColor(o)
                         val selected = w == o
@@ -683,12 +798,12 @@ private fun DialogEditProfil(
                                 .size(36.dp)
                                 .clip(CircleShape)
                                 .background(bg)
-                                .then(if (selected) Modifier.border(3.dp, Ink, CircleShape) else Modifier)
+                                .then(if (selected) Modifier.border(3.dp, CurrentInk, CircleShape) else Modifier)
                                 .clickable { w = o },
                             contentAlignment = Alignment.Center
                         ) {
                             if (selected) {
-                                Box(Modifier.size(10.dp).clip(CircleShape).background(if (o == "Lime") Ink else Color.White))
+                                Box(Modifier.size(10.dp).clip(CircleShape).background(if (o == "Lime") CurrentInk else Color.White))
                             }
                         }
                     }
@@ -696,7 +811,7 @@ private fun DialogEditProfil(
             }
         },
         confirmButton = {
-            TextButton(onClick = { onSimpan(n.trim(), b.trim(), w) }) {
+            TextButton(onClick = { onSimpan(n.trim(), b.trim(), w, currentAvatarPath) }) {
                 Text("Simpan", fontWeight = FontWeight.Bold)
             }
         },

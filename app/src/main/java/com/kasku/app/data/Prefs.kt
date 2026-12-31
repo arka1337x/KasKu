@@ -30,6 +30,10 @@ class Prefs(context: Context) {
         get() = sp.getString("avatar_warna", "Lime") ?: "Lime"
         set(v) { sp.edit().putString("avatar_warna", v).apply() }
 
+    var avatarPath: String?
+        get() = sp.getString("avatar_path", null)
+        set(v) { sp.edit().putString("avatar_path", v).apply() }
+
     var temaAplikasi: String
         get() = sp.getString("tema_aplikasi", "Mint") ?: "Mint"
         set(v) { sp.edit().putString("tema_aplikasi", v).apply() }
